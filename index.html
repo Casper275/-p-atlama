@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>İp Atlama İnterval Sayacı</title>
+
+  <!-- Apple iOS Web App Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="İp Sayacı">
+  <meta name="theme-color" content="#090d14">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <style>
+    :root {
+      --bg: #090d14;
+      --bg-card: #151e2e;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --accent: #38f08a;
+      --accent-soft: rgba(56, 240, 138, 0.14);
+      --rest: #38bdf8;
+      --rest-soft: rgba(56, 189, 248, 0.14);
+      --prep: #ffb020;
+      --prep-soft: rgba(255, 176, 32, 0.14);
+      --finish: #fb7185;
+      --finish-soft: rgba(251, 113, 133, 0.14);
+      --phase: var(--accent);
+      --phase-soft: var(--accent-soft);
+      --radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      padding:
+        max(12px, var(--safe-top))
+        max(14px, var(--safe-right))
+        max(22px, var(--safe-bottom))
+        max(14px, var(--safe-left));
+      background-image: radial-gradient(circle at 50% -10%, rgba(56, 240, 138, 0.08), transparent 48%);
+      transition: background-image 0.35s ease;
+    }
+
+    body.phase-rest {
+      --phase: var(--rest);
+      --phase-soft: var(--rest-soft);
+      background-image: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.11), transparent 48%);
+    }
+
+    body.phase-prep {
+      --phase: var(--prep);
+      --phase-soft: var(--prep-soft);
+      background-image: radial-gradient(circle at 50% -10%, rgba(255, 176, 32, 0.11), transparent 48%);
+    }
+
+    body.phase-done {
+      --phase: var(--finish);
+      --phase-soft: var(--finish-soft);
+      background-image: radial-gradient(circle at 50% -10%, rgba(251, 113, 133, 0.11), transparent 48%);
+    }
+
+    body.flash {
+      animation: pulseFlash 0.32s ease;
+    }
+
+    @keyframes pulseFlash {
+      0% { filter: brightness(1.45); }
+      100% { filter: brightness(1); }
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--phase);
+      box-shadow: 0 0 12px var(--phase);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(21, 30, 46, 0.9);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+
+    .chip-btn:active { transform: scale(0.96); }
+
+    .chip-btn.accent {
+      border-color: rgba(56, 240, 138, 0.45);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .timer-card {
+      background: linear-gradient(180deg, rgba(21, 30, 46, 0.92), rgba(14, 21, 33, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--phase-soft);
+      border: 1px solid color-mix(in srgb, var(--phase) 42%, transparent);
+      color: var(--phase);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: min(286px, 76vw);
+      height: min(286px, 76vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 14;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--phase);
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke 0.25s ease;
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--phase) 45%, transparent));
+    }
+
+    .ring-center {
+      position: relative;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .time-display {
+      font-size: clamp(58px, 16vw, 76px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .round-display {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-display {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--phase);
+      min-height: 16px;
+    }
+
+    .stats-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(9, 13, 20, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      border-radius: 14px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.65fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text);
+      border-radius: 16px;
+      min-height: 54px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn:active { transform: scale(0.97); }
+
+    .ctrl-btn.primary {
+      background: var(--phase);
+      color: #071018;
+      border-color: transparent;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--phase) 32%, transparent);
+    }
+
+    .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .notice {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #cbd5e1;
+      background: rgba(255, 176, 32, 0.1);
+      border: 1px solid rgba(255, 176, 32, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notice strong { color: var(--prep); }
+
+    .notice button {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 16px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .presets-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .presets-scroll::-webkit-scrollbar { display: none; }
+
+    .preset-btn {
+      flex: 0 0 auto;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 20, 0.65);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-width: 118px;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .preset-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stepper {
+      background: rgba(9, 13, 20, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 15px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stepper-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active { transform: scale(0.92); background: #334155; }
+
+    .step-val {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      min-width: 48px;
+    }
+
+    .toggles { display: flex; flex-direction: column; gap: 8px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(9, 13, 20, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-info span:first-child { font-size: 14px; font-weight: 600; }
+    .toggle-info span:last-child { font-size: 11px; color: var(--text-dim); }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s ease;
+    }
+
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .bpm-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 2px 2px;
+    }
+
+    .bpm-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 28px;
+    }
+
+    .bpm-badge {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .inline-weight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 13, 20, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .weight-controls { display: flex; align-items: center; gap: 6px; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      background: rgba(9, 13, 20, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.09);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .history-item .h-meta { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+    .empty-history { font-size: 12px; color: var(--text-dim); text-align: center; padding: 10px 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: max(16px, var(--safe-bottom));
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #131c2b;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .modal p, .modal li { margin: 0; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+    .modal ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .summary-note {
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 240, 138, 0.35);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      color: #dcfce7;
+      line-height: 1.45;
+    }
+
+    .disabled-controls { opacity: 0.55; pointer-events: none; }
+    .offline-tag { font-size: 11px; color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>İp Atlama Sayacı</h1>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn accent" id="testSoundBtn" type="button">Sesi Test Et</button>
+        <button class="chip-btn" id="installHelpBtn" type="button">Kurulum</button>
+      </div>
+    </header>
+
+    <section class="timer-card" aria-label="Antrenman Sayacı">
+      <div class="phase-pill" id="phaseLabel">HAZIR</div>
+
+      <div class="ring-wrap">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="114"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="114"
+                  stroke-dasharray="716.28" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="time-display" id="timeDisplay">00:30</div>
+          <div class="round-display" id="roundDisplay">Tur 1 / 8</div>
+          <div class="next-display" id="nextDisplay">Toplam 08:00</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Kalan Toplam</div>
+          <div class="stat-val" id="totalRemaining">08:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tahmini Kalori</div>
+          <div class="stat-val" id="estCalories">~66 kcal</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tempo</div>
+          <div class="stat-val" id="tempoStat">Kapalı</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="resetBtn" type="button">Sıfırla</button>
+        <button class="ctrl-btn primary" id="startPauseBtn" type="button">Başlat</button>
+        <button class="ctrl-btn" id="skipBtn" type="button" disabled>Geç</button>
+      </div>
+    </section>
+
+    <div class="notice" id="iosNotice">
+      <div>
+        <strong>iPhone Ses İpucu:</strong> Zil ve anons için telefonun yanındaki sessiz anahtarını kapat ve başlamadan önce <strong>Sesi Test Et</strong> butonuna dokun.
+      </div>
+      <button id="dismissNoticeBtn" type="button" aria-label="Kapat">×</button>
+    </div>
+
+    <section class="card" id="presetsCard">
+      <div class="card-title">
+        <span>Hazır Programlar</span>
+        <span class="offline-tag" id="offlineStatus">Kontrol ediliyor</span>
+      </div>
+      <div class="presets-scroll" id="presetsList"></div>
+    </section>
+
+    <section class="card" id="settingsCard">
+      <div class="card-title">
+        <span>Süre &amp; Tur Ayarları</span>
+        <span id="planSummary">30 / 30 sn · 8 tur</span>
+      </div>
+      <div class="settings-grid">
+        <div class="stepper">
+          <div class="stepper-label">Çalışma</div>
+          <div class="stepper-row">
+            <button class="step-btn" data-key="work" data-delta="-5" type="button">−</button>
+            <div class="step-val" id="valWork">30 sn</div>
+            <button class="step-btn" data-key="work" data-delta="5" type="button">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <div class="stepper-label">Dinlenme</div>
+          <div class="stepper-row">
+            <button class="step-btn" data-key="rest" data-delta="-5" type="button">−</button>
+            <div class="step-val" id="valRest">30 sn</div>
+            <button class="step-btn" data-key="rest" data-delta="5" type="button">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <div class="stepper-label">Tur Sayısı</div>
+          <div class="stepper-row">
+            <button class="step-btn" data-key="rounds" data-delta="-1" type="button">−</button>
+            <div class="step-val" id="valRounds">8</div>
+            <button class="step-btn" data-key="rounds" data-delta="1" type="button">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <div class="stepper-label">Hazırlık</div>
+          <div class="stepper-row">
+            <button class="step-btn" data-key="prep" data-delta="-1" type="button">−</button>
+            <div class="step-val" id="valPrep">5 sn</div>
+            <button class="step-btn" data-key="prep" data-delta="1" type="button">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="inline-weight">
+        <div class="toggle-info">
+          <span>Vücut Ağırlığı</span>
+          <span>Kalori hesabı için</span>
+        </div>
+        <div class="weight-controls">
+          <button class="step-btn" data-key="weight" data-delta="-0.5" type="button">−</button>
+          <div class="step-val" id="valWeight">63.5 kg</div>
+          <button class="step-btn" data-key="weight" data-delta="0.5" type="button">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Ses, Anons &amp; Ekran</span>
+        <span id="wakeBadge" style="font-size:11px; color:var(--text-dim);">Hazır</span>
+      </div>
+      <div class="toggles">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span>Boks Zili &amp; Bipler</span>
+            <span>Başlangıç, son 3 sn ve bitiş zili</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleBell" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span>Türkçe Sesli Anons</span>
+            <span>"Atla", "Dinlen", "Son 10 saniye"</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleVoice" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span>Ritim Metronomu</span>
+            <span>Atlama kadansı için tık sesi</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleMetronome">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="bpm-wrap" id="bpmRow" style="display:none;">
+          <input type="range" id="bpmRange" min="80" max="180" step="2" value="130">
+          <span class="bpm-badge" id="bpmBadge">130 BPM</span>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span>Ekranı Uyanık Tut</span>
+            <span>Antrenman sırasında kapanmayı önler</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleWake" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Son Antrenmanlar</span>
+        <button class="chip-btn" id="clearHistoryBtn" type="button" style="min-height:28px; padding:4px 9px; font-size:11px;">Temizle</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal">
+      <h2 id="summaryTitle">Antrenman Tamamlandı!</h2>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">Süre</div>
+          <div class="stat-val" id="sumDuration">00:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tur</div>
+          <div class="stat-val" id="sumRounds">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Yaklaşık</div>
+          <div class="stat-val" id="sumCalories">0 kcal</div>
+        </div>
+      </div>
+      <div class="summary-note" id="sumNote"></div>
+      <button class="ctrl-btn primary" id="closeSummaryBtn" type="button">Harika, Kapat</button>
+    </div>
+  </div>
+
+  <!-- iOS Install Help Modal -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="modal">
+      <h2 id="installTitle">iPhone &amp; iPad'e Uygulama Olarak Ekle</h2>
+      <p id="standaloneNote">Bu sayaç internetsiz ve tam ekran çalışacak şekilde hazırlandı.</p>
+      <ol>
+        <li>Bu sayfayı <strong>Safari</strong> ile aç.</li>
+        <li>Alt çubuktaki <strong>Paylaş</strong> simgesine dokun (yukarı oklu kare).</li>
+        <li>Aşağı kaydırıp <strong>Ana Ekrana Ekle</strong> seçeneğine dokun.</li>
+        <li>Sağ üstteki <strong>Ekle</strong> butonuna bas. Ana ekranda ikon oluşur ve çevrimdışı açılır.</li>
+      </ol>
+      <button class="ctrl-btn primary" id="closeInstallBtn" type="button">Tamam</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORE_KEY = 'ip_atlama_sayaci_settings_v1';
+      const HISTORY_KEY = 'ip_atlama_sayaci_history_v1';
+      const CIRCUMFERENCE = 2 * Math.PI * 114;
+
+      const PRESETS = [
+        { id: 'w1', name: '1. Hafta', work: 30, rest: 30, rounds: 8, prep: 5 },
+        { id: 'w2', name: '2. Hafta', work: 45, rest: 30, rounds: 8, prep: 5 },
+        { id: 'w3', name: '3. Hafta', work: 60, rest: 30, rounds: 8, prep: 5 },
+        { id: 'hiit', name: 'HIIT Sprint', work: 30, rest: 45, rounds: 6, prep: 5 },
+        { id: 'box', name: 'Boks Raundu', work: 180, rest: 60, rounds: 3, prep: 5 },
+        { id: 'quick', name: 'Hızlı 10 Dk', work: 60, rest: 30, rounds: 7, prep: 5 }
+      ];
+
+      const defaultSettings = {
+        work: 30,
+        rest: 30,
+        rounds: 8,
+        prep: 5,
+        weight: 63.5,
+        bell: true,
+        voice: true,
+        metronome: false,
+        bpm: 130,
+        wakeLock: true,
+        activePreset: 'w1',
+        hideNotice: false
+      };
+
+      let settings = loadSettings();
+      let history = loadHistory();
+
+      let status = 'idle'; // idle | running | paused | done
+      let phase = 'ready'; // ready | prep | work | rest | done
+      let currentRound = 1;
+      let phaseDurationMs = settings.work * 1000;
+      let remainingMs = settings.work * 1000;
+      let phaseEndTime = 0;
+      let lastWholeSec = null;
+      let announcedTen = false;
+      let tickerId = null;
+      let metronomeId = null;
+      let actualWorkMs = 0;
+      let actualRestMs = 0;
+      let lastTickTime = 0;
+
+      let audioCtx = null;
+      let trVoice = null;
+      let wakeLockSentinel = null;
+
+      const $ = (id) => document.getElementById(id);
+      const ringProgress = $('ringProgress');
+      const phaseLabel = $('phaseLabel');
+      const timeDisplay = $('timeDisplay');
+      const roundDisplay = $('roundDisplay');
+      const nextDisplay = $('nextDisplay');
+      const totalRemaining = $('totalRemaining');
+      const estCalories = $('estCalories');
+      const tempoStat = $('tempoStat');
+      const startPauseBtn = $('startPauseBtn');
+      const resetBtn = $('resetBtn');
+      const skipBtn = $('skipBtn');
+      const presetsList = $('presetsList');
+      const presetsCard = $('presetsCard');
+      const settingsCard = $('settingsCard');
+      const planSummary = $('planSummary');
+      const bpmRow = $('bpmRow');
+      const bpmRange = $('bpmRange');
+      const bpmBadge = $('bpmBadge');
+      const wakeBadge = $('wakeBadge');
+      const iosNotice = $('iosNotice');
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) return { ...defaultSettings, ...JSON.parse(raw) };
+        } catch (e) {}
+        return { ...defaultSettings };
+      }
+
+      function saveSettings() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) {}
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [];
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 12))); } catch (e) {}
+      }
+
+      // Call once per user gesture to unlock iOS Safari Web Audio reliably
+      function unlockAudio() {
+        try {
+          if ('audioSession' in navigator) {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (e) {}
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        try {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        } catch (e) {}
+        return audioCtx;
+      }
+
+      function playBoxingBell(count = 1) {
+        if (!settings.bell || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const freqs = [587.3, 1174.6, 1760, 2489, 3136];
+        for (let hit = 0; hit < count; hit++) {
+          const start = now + hit * 0.24;
+          freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            const peak = idx === 0 ? 0.28 : 0.14 / (idx + 0.3);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(peak, start + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + (idx < 2 ? 0.95 : 0.45));
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 1.0);
+          });
+        }
+      }
+
+      function playBeep(freq = 880, dur = 0.11, vol = 0.2) {
+        if (!settings.bell || !audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playTick() {
+        if (!settings.metronome || phase !== 'work' || status !== 'running' || !audioCtx) return;
+        if (audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1250, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      function pickTurkishVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        trVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
+      }
+
+      if ('speechSynthesis' in window) {
+        pickTurkishVoice();
+        window.speechSynthesis.addEventListener('voiceschanged', pickTurkishVoice);
+      }
+
+      function speak(text) {
+        if (!settings.voice || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'tr-TR';
+          u.rate = 1.04;
+          u.volume = 1;
+          if (trVoice) u.voice = trVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function pulseFlash() {
+        document.body.classList.remove('flash');
+        void document.body.offsetWidth;
+        document.body.classList.add('flash');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(40); } catch (e) {}
+        }
+      }
+
+      async function requestWakeLock() {
+        if (!settings.wakeLock || !('wakeLock' in navigator)) {
+          wakeBadge.textContent = 'Otomatik kilit ayarını kontrol et';
+          return;
+        }
+        try {
+          if (wakeLockSentinel) await wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeBadge.textContent = 'Ekran açık tutuluyor';
+          wakeLockSentinel.addEventListener('release', () => {
+            if (status !== 'running') wakeBadge.textContent = 'Hazır';
+          });
+        } catch (e) {
+          wakeBadge.textContent = 'Ayarlar > Ekran’dan ayarlayabilirsin';
+        }
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+        wakeBadge.textContent = 'Hazır';
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && status === 'running' && settings.wakeLock) {
+          requestWakeLock();
+        }
+      });
+
+      function fmtSec(totalSeconds) {
+        const s = Math.max(0, Math.ceil(totalSeconds));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function calcTotalPlanSec() {
+        return settings.work * settings.rounds + settings.rest * Math.max(0, settings.rounds - 1);
+      }
+
+      function calcEstimatedKcal(workSec, restSec) {
+        const workKcal = 10.8 * settings.weight * (workSec / 3600);
+        const restKcal = 2.0 * settings.weight * (restSec / 3600);
+        return Math.round(workKcal + restKcal);
+      }
+
+      function calcRemainingTotalSec() {
+        if (status === 'idle') return calcTotalPlanSec();
+        if (phase === 'done') return 0;
+        const cur = remainingMs / 1000;
+        if (phase === 'prep') return cur + calcTotalPlanSec();
+        const futureRounds = settings.rounds - currentRound;
+        if (phase === 'work') return cur + futureRounds * (settings.rest + settings.work);
+        if (phase === 'rest') return cur + settings.work + Math.max(0, futureRounds - 1) * (settings.rest + settings.work);
+        return 0;
+      }
+
+      function startMetronome() {
+        stopMetronome();
+        if (!settings.metronome || status !== 'running' || phase !== 'work') return;
+        const intervalMs = Math.round(60000 / settings.bpm);
+        playTick();
+        metronomeId = setInterval(playTick, intervalMs);
+      }
+
+      function stopMetronome() {
+        if (metronomeId) { clearInterval(metronomeId); metronomeId = null; }
+      }
+
+      function setBodyPhaseClass() {
+        document.body.classList.remove('phase-rest', 'phase-prep', 'phase-done');
+        if (phase === 'rest') document.body.classList.add('phase-rest');
+        else if (phase === 'prep') document.body.classList.add('phase-prep');
+        else if (phase === 'done') document.body.classList.add('phase-done');
+      }
+
+      function enterPhase(nextPhase, roundNum) {
+        phase = nextPhase;
+        currentRound = roundNum;
+        lastWholeSec = null;
+        announcedTen = false;
+
+        if (phase === 'prep') {
+          phaseDurationMs = settings.prep * 1000;
+          speak('Hazır');
+          playBeep(660, 0.14, 0.18);
+          stopMetronome();
+        } else if (phase === 'work') {
+          phaseDurationMs = settings.work * 1000;
+          playBoxingBell(1);
+          speak(roundNum === settings.rounds ? 'Son tur, atla!' : `Tur ${roundNum}, atla!`);
+          pulseFlash();
+          startMetronome();
+        } else if (phase === 'rest') {
+          phaseDurationMs = settings.rest * 1000;
+          playBoxingBell(1);
+          speak('Dinlen');
+          pulseFlash();
+          stopMetronome();
+        } else if (phase === 'done') {
+          finishWorkout();
+          return;
+        }
+
+        remainingMs = phaseDurationMs;
+        phaseEndTime = Date.now() + remainingMs;
+        setBodyPhaseClass();
+        renderTimer();
+      }
+
+      function advancePhase() {
+        if (phase === 'prep') {
+          enterPhase('work', 1);
+        } else if (phase === 'work') {
+          if (currentRound >= settings.rounds) enterPhase('done', currentRound);
+          else if (settings.rest > 0) enterPhase('rest', currentRound);
+          else enterPhase('work', currentRound + 1);
+        } else if (phase === 'rest') {
+          enterPhase('work', currentRound + 1);
+        }
+      }
+
+      function startTimer() {
+        unlockAudio();
+        if (status === 'idle' || status === 'done') {
+          actualWorkMs = 0;
+          actualRestMs = 0;
+          status = 'running';
+          if (settings.prep > 0) enterPhase('prep', 1);
+          else enterPhase('work', 1);
+        } else if (status === 'paused') {
+          status = 'running';
+          phaseEndTime = Date.now() + remainingMs;
+          startMetronome();
+        }
+        lastTickTime = Date.now();
+        if (tickerId) clearInterval(tickerId);
+        tickerId = setInterval(tick, 50);
+        requestWakeLock();
+        updateControls();
+      }
+
+      function pauseTimer() {
+        if (status !== 'running') return;
+        status = 'paused';
+        if (tickerId) { clearInterval(tickerId); tickerId = null; }
+        remainingMs = Math.max(0, phaseEndTime - Date.now());
+        stopMetronome();
+        releaseWakeLock();
+        updateControls();
+      }
+
+      function resetTimer() {
+        if (tickerId) { clearInterval(tickerId); tickerId = null; }
+        stopMetronome();
+        releaseWakeLock();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        status = 'idle';
+        phase = 'ready';
+        currentRound = 1;
+        phaseDurationMs = settings.work * 1000;
+        remainingMs = settings.work * 1000;
+        actualWorkMs = 0;
+        actualRestMs = 0;
+        lastWholeSec = null;
+        announcedTen = false;
+        setBodyPhaseClass();
+        renderTimer();
+        updateControls();
+      }
+
+      function finishWorkout() {
+        if (tickerId) { clearInterval(tickerId); tickerId = null; }
+        stopMetronome();
+        releaseWakeLock();
+        status = 'done';
+        phase = 'done';
+        remainingMs = 0;
+        phaseDurationMs = 1;
+        setBodyPhaseClass();
+        playBoxingBell(3);
+        speak('Tebrikler, antrenman tamamlandı!');
+        pulseFlash();
+        renderTimer();
+        updateControls();
+
+        const workSec = Math.round(actualWorkMs / 1000) || (settings.work * settings.rounds);
+        const restSec = Math.round(actualRestMs / 1000);
+        const totalSec = workSec + restSec;
+        const kcal = calcEstimatedKcal(workSec, restSec);
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) + ' ' +
+                        now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        history.unshift({
+          date: dateStr,
+          label: `${settings.work}/${settings.rest} sn · ${settings.rounds} tur`,
+          durationSec: totalSec,
+          kcal
+        });
+        saveHistory();
+        renderHistory();
+
+        $('sumDuration').textContent = fmtSec(totalSec);
+        $('sumRounds').textContent = `${settings.rounds}`;
+        $('sumCalories').textContent = `${kcal} kcal`;
+        $('sumNote').textContent =
+          `Yaklaşık ${kcal} kcal harcadın. Kilo hedefini korumak için bunu gün içinde küçük bir ara öğün (örneğin bir muz + bir bardak süt) ve yarım litre ek suyla dengeleyebilirsin.`;
+        $('summaryModal').classList.add('open');
+      }
+
+      function tick() {
+        if (status !== 'running') return;
+        const now = Date.now();
+        const dt = Math.min(250, Math.max(0, now - lastTickTime));
+        lastTickTime = now;
+
+        if (phase === 'work') actualWorkMs += dt;
+        else if (phase === 'rest') actualRestMs += dt;
+
+        remainingMs = Math.max(0, phaseEndTime - now);
+        const secLeft = Math.ceil(remainingMs / 1000);
+
+        if (secLeft !== lastWholeSec && secLeft > 0) {
+          lastWholeSec = secLeft;
+          if (secLeft <= 3) {
+            playBeep(phase === 'rest' ? 740 : 960, 0.1, 0.2);
+            pulseFlash();
+          }
+          if (phase === 'work' && secLeft === 10 && settings.work >= 25 && !announcedTen) {
+            announcedTen = true;
+            speak('Son 10 saniye');
+          }
+        }
+
+        renderTimer();
+        if (remainingMs <= 0) advancePhase();
+      }
+
+      function renderTimer() {
+        const labelMap = { ready: 'HAZIR', prep: 'HAZIRLIK', work: 'ATLA!', rest: 'DİNLEN', done: 'BİTTİ!' };
+        phaseLabel.textContent = labelMap[phase] || 'HAZIR';
+        timeDisplay.textContent = fmtSec(remainingMs / 1000);
+        roundDisplay.textContent = `Tur ${currentRound} / ${settings.rounds}`;
+
+        if (phase === 'ready') nextDisplay.textContent = `Toplam ${fmtSec(calcTotalPlanSec())}`;
+        else if (phase === 'prep') nextDisplay.textContent = `Sıradaki: ${settings.work} sn atla`;
+        else if (phase === 'work') {
+          nextDisplay.textContent = currentRound >= settings.rounds
+            ? 'Son tur — güçlü bitir!'
+            : `Sıradaki: ${settings.rest} sn dinlen`;
+        } else if (phase === 'rest') {
+          nextDisplay.textContent = `Sıradaki: Tur ${currentRound + 1} (${settings.work} sn)`;
+        } else {
+          nextDisplay.textContent = 'Antrenman tamamlandı';
+        }
+
+        const pct = status === 'idle' ? 1 : (phaseDurationMs > 0 ? remainingMs / phaseDurationMs : 0);
+        ringProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
+        ringProgress.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, pct)))}`;
+
+        totalRemaining.textContent = fmtSec(calcRemainingTotalSec());
+        const estWork = settings.work * settings.rounds;
+        const estRest = settings.rest * Math.max(0, settings.rounds - 1);
+        estCalories.textContent = `~${calcEstimatedKcal(estWork, estRest)} kcal`;
+        tempoStat.textContent = settings.metronome ? `${settings.bpm} BPM` : 'Kapalı';
+      }
+
+      function updateControls() {
+        const running = status === 'running';
+        const locked = running || status === 'paused';
+        startPauseBtn.textContent = running ? 'Duraklat' : (status === 'paused' ? 'Devam Et' : 'Başlat');
+        skipBtn.disabled = !locked || phase === 'done';
+        presetsCard.classList.toggle('disabled-controls', locked);
+        settingsCard.classList.toggle('disabled-controls', locked);
+      }
+
+      function renderPresets() {
+        presetsList.innerHTML = PRESETS.map((p) => `
+          <button class="preset-btn ${settings.activePreset === p.id ? 'active' : ''}" data-preset="${p.id}" type="button">
+            <span class="preset-name">${p.name}</span>
+            <span class="preset-meta">${p.work}/${p.rest} sn · ${p.rounds} tur</span>
+          </button>
+        `).join('');
+        presetsList.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = PRESETS.find((x) => x.id === btn.dataset.preset);
+            if (!found) return;
+            settings.work = found.work;
+            settings.rest = found.rest;
+            settings.rounds = found.rounds;
+            settings.prep = found.prep;
+            settings.activePreset = found.id;
+            saveSettings();
+            syncSettingsUI();
+            resetTimer();
+          });
+        });
+      }
+
+      function syncSettingsUI() {
+        $('valWork').textContent = `${settings.work} sn`;
+        $('valRest').textContent = `${settings.rest} sn`;
+        $('valRounds').textContent = `${settings.rounds}`;
+        $('valPrep').textContent = `${settings.prep} sn`;
+        $('valWeight').textContent = `${Number(settings.weight).toFixed(1)} kg`;
+        planSummary.textContent = `${settings.work} / ${settings.rest} sn · ${settings.rounds} tur`;
+
+        $('toggleBell').checked = settings.bell;
+        $('toggleVoice').checked = settings.voice;
+        $('toggleMetronome').checked = settings.metronome;
+        $('toggleWake').checked = settings.wakeLock;
+        bpmRange.value = settings.bpm;
+        bpmBadge.textContent = `${settings.bpm} BPM`;
+        bpmRow.style.display = settings.metronome ? 'flex' : 'none';
+        if (settings.hideNotice) iosNotice.style.display = 'none';
+
+        renderPresets();
+        renderTimer();
+      }
+
+      function renderHistory() {
+        const list = $('historyList');
+        if (!history.length) {
+          list.innerHTML = '<div class="empty-history">Henüz kayıtlı antrenman yok. İlk seansı tamamla!</div>';
+          return;
+        }
+        list.innerHTML = history.map((h) => `
+          <div class="history-item">
+            <div>
+              <strong>${h.label}</strong>
+              <div class="h-meta">${h.date}</div>
+            </div>
+            <div style="text-align:right; font-variant-numeric:tabular-nums;">
+              <strong>${fmtSec(h.durationSec)}</strong>
+              <div class="h-meta">~${h.kcal} kcal</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          const delta = parseFloat(btn.dataset.delta);
+          if (key === 'work') settings.work = Math.min(600, Math.max(10, settings.work + delta));
+          if (key === 'rest') settings.rest = Math.min(300, Math.max(0, settings.rest + delta));
+          if (key === 'rounds') settings.rounds = Math.min(30, Math.max(1, settings.rounds + delta));
+          if (key === 'prep') settings.prep = Math.min(30, Math.max(0, settings.prep + delta));
+          if (key === 'weight') settings.weight = Math.min(180, Math.max(30, Math.round((settings.weight + delta) * 2) / 2));
+          if (key !== 'weight') settings.activePreset = null;
+          saveSettings();
+          syncSettingsUI();
+          if (status === 'idle') {
+            phaseDurationMs = settings.work * 1000;
+            remainingMs = settings.work * 1000;
+            renderTimer();
+          }
+        });
+      });
+
+      startPauseBtn.addEventListener('click', () => {
+        if (status === 'running') pauseTimer(); else startTimer();
+      });
+      resetBtn.addEventListener('click', resetTimer);
+      skipBtn.addEventListener('click', () => {
+        if (status === 'running' || status === 'paused') advancePhase();
+      });
+      $('testSoundBtn').addEventListener('click', () => {
+        unlockAudio();
+        playBoxingBell(1);
+        setTimeout(() => speak('Ses testi başarılı. Hazırsan başla!'), 300);
+      });
+
+      $('toggleBell').addEventListener('change', (e) => { settings.bell = e.target.checked; saveSettings(); });
+      $('toggleVoice').addEventListener('change', (e) => { settings.voice = e.target.checked; saveSettings(); });
+      $('toggleMetronome').addEventListener('change', (e) => {
+        settings.metronome = e.target.checked;
+        bpmRow.style.display = settings.metronome ? 'flex' : 'none';
+        saveSettings();
+        renderTimer();
+        if (settings.metronome && status === 'running' && phase === 'work') startMetronome();
+        else stopMetronome();
+      });
+      bpmRange.addEventListener('input', (e) => {
+        settings.bpm = Number(e.target.value);
+        bpmBadge.textContent = `${settings.bpm} BPM`;
+        saveSettings();
+        renderTimer();
+        if (settings.metronome && status === 'running' && phase === 'work') startMetronome();
+      });
+      $('toggleWake').addEventListener('change', (e) => {
+        settings.wakeLock = e.target.checked;
+        saveSettings();
+        if (settings.wakeLock && status === 'running') requestWakeLock();
+        else releaseWakeLock();
+      });
+
+      $('dismissNoticeBtn').addEventListener('click', () => {
+        settings.hideNotice = true;
+        iosNotice.style.display = 'none';
+        saveSettings();
+      });
+      $('clearHistoryBtn').addEventListener('click', () => { history = []; saveHistory(); renderHistory(); });
+      $('closeSummaryBtn').addEventListener('click', () => { $('summaryModal').classList.remove('open'); resetTimer(); });
+
+      $('installHelpBtn').addEventListener('click', () => {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        $('standaloneNote').textContent = isStandalone
+          ? 'Harika! Uygulama şu an ana ekrandan tam ekran ve çevrimdışı modda çalışıyor.'
+          : 'Bu sayaç internetsiz ve tam ekran çalışacak şekilde hazırlandı. Aşağıdaki 4 adımla ana ekrana ekle:';
+        $('installModal').classList.add('open');
+      });
+      $('closeInstallBtn').addEventListener('click', () => $('installModal').classList.remove('open'));
+      ['summaryModal', 'installModal'].forEach((id) => {
+        $(id).addEventListener('click', (e) => {
+          if (e.target.id === id) $(id).classList.remove('open');
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          if (status === 'running') pauseTimer(); else startTimer();
+        } else if (e.key.toLowerCase() === 'r') {
+          resetTimer();
+        }
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').then(() => {
+            $('offlineStatus').textContent = 'Çevrimdışı Hazır';
+          }).catch(() => {
+            $('offlineStatus').textContent = 'İnternetli Mod';
+          });
+        });
+      } else {
+        $('offlineStatus').textContent = 'Yerel Önizleme';
+      }
+
+      syncSettingsUI();
+      renderHistory();
+      updateControls();
+    })();
+  </script>
+</body>
+</html>

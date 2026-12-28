@@ -1,19 +1,17 @@
 {
-  "id": "./",
-  "name": "İp Atlama İnterval Sayacı",
-  "short_name": "İp Sayacı",
-  "description": "Sesli anons, boks zili, BPM metronomu ve kalori takipli çevrimdışı ip atlama interval sayacı.",
-  "lang": "tr",
-  "dir": "ltr",
-  "start_url": "./",
+  "name": "İp Atlama VO2max & Nabız Sayacı",
+  "short_name": "VO2max Sayaç",
+  "description": "8 haftalık 30/30 -> Norveç 4x4 ip atlama ve vücut ağırlığı hibrit VO2max sayacı, boks zili, Türkçe sesli anons ve Apple Watch nabız takip köprüsü.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090d14",
-  "theme_color": "#090d14",
+  "background_color": "#090c12",
+  "theme_color": "#090c12",
+  "lang": "tr",
   "categories": [
-    "fitness",
     "health",
+    "fitness",
     "sports"
   ],
   "icons": [
@@ -28,6 +26,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon-maskable-512.png",

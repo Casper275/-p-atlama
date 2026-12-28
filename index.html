@@ -1,48 +1,55 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>İp Atlama İnterval Sayacı</title>
-
-  <!-- Apple iOS Web App Meta -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="İp Sayacı">
-  <meta name="theme-color" content="#090d14">
-  <meta name="format-detection" content="telephone=no">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-  <link rel="manifest" href="./manifest.json">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>İp Atlama VO2max & Nabız Sayacı</title>
+  <meta name="description" content="8 haftalık 30/30 -> Norveç 4x4 VO2max ip atlama ve vücut ağırlığı hibrit interval sayacı, boks zili, Türkçe sesli anons ve Apple Watch nabız takip köprüsü." />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VO2max Sayaç" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <style>
     :root {
-      --bg: #090d14;
-      --bg-card: #151e2e;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --text-dim: #94a3b8;
-      --accent: #38f08a;
-      --accent-soft: rgba(56, 240, 138, 0.14);
-      --rest: #38bdf8;
-      --rest-soft: rgba(56, 189, 248, 0.14);
-      --prep: #ffb020;
-      --prep-soft: rgba(255, 176, 32, 0.14);
-      --finish: #fb7185;
-      --finish-soft: rgba(251, 113, 133, 0.14);
-      --phase: var(--accent);
-      --phase-soft: var(--accent-soft);
-      --radius: 20px;
+      --bg: #090c12;
+      --bg-elev: #111622;
+      --card: #151c2a;
+      --card-2: #1b2436;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --coral: #ff5c45;
+      --coral-soft: rgba(255, 92, 69, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --danger: #ef4444;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-h: 68px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     html, body {
@@ -50,158 +57,508 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       overflow-x: hidden;
-      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      padding:
-        max(12px, var(--safe-top))
-        max(14px, var(--safe-right))
-        max(22px, var(--safe-bottom))
-        max(14px, var(--safe-left));
-      background-image: radial-gradient(circle at 50% -10%, rgba(56, 240, 138, 0.08), transparent 48%);
-      transition: background-image 0.35s ease;
+      background:
+        radial-gradient(circle at 20% -5%, rgba(255, 92, 69, 0.10), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+        var(--bg);
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 20px);
     }
 
-    body.phase-rest {
-      --phase: var(--rest);
-      --phase-soft: var(--rest-soft);
-      background-image: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.11), transparent 48%);
-    }
-
-    body.phase-prep {
-      --phase: var(--prep);
-      --phase-soft: var(--prep-soft);
-      background-image: radial-gradient(circle at 50% -10%, rgba(255, 176, 32, 0.11), transparent 48%);
-    }
-
-    body.phase-done {
-      --phase: var(--finish);
-      --phase-soft: var(--finish-soft);
-      background-image: radial-gradient(circle at 50% -10%, rgba(251, 113, 133, 0.11), transparent 48%);
-    }
-
-    body.flash {
-      animation: pulseFlash 0.32s ease;
-    }
-
-    @keyframes pulseFlash {
-      0% { filter: brightness(1.45); }
-      100% { filter: brightness(1); }
-    }
-
-    .app {
+    .app-shell {
       max-width: 520px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 0 14px;
     }
 
+    /* Header */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 4px 2px;
+      gap: 10px;
+      padding: 6px 2px 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--phase);
-      box-shadow: 0 0 12px var(--phase);
-      flex-shrink: 0;
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255,92,69,0.22), rgba(16,185,129,0.18));
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
     }
 
     .brand h1 {
+      margin: 0;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.15;
     }
 
-    .top-actions {
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hr-pill-top {
       display: flex;
+      align-items: center;
       gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .chip-btn {
-      appearance: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
       border: 1px solid var(--border);
-      background: rgba(21, 30, 46, 0.9);
-      color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 11px;
-      border-radius: 999px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      touch-action: manipulation;
+    }
+
+    .hr-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .hr-dot.live {
+      background: var(--coral);
+      box-shadow: 0 0 10px var(--coral);
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.7; }
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 36px;
-    }
-
-    .chip-btn:active { transform: scale(0.96); }
-
-    .chip-btn.accent {
-      border-color: rgba(56, 240, 138, 0.45);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .timer-card {
-      background: linear-gradient(180deg, rgba(21, 30, 46, 0.92), rgba(14, 21, 33, 0.96));
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--card-2);
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 18px 16px 20px;
+    }
+
+    .pill.coral { background: var(--coral-soft); color: #ff8e7e; border-color: rgba(255,92,69,0.28); }
+    .pill.emerald { background: var(--emerald-soft); color: #34d399; border-color: rgba(16,185,129,0.28); }
+    .pill.amber { background: var(--amber-soft); color: #fbbf24; border-color: rgba(245,158,11,0.28); }
+    .pill.sky { background: var(--sky-soft); color: #7dd3fc; border-color: rgba(56,189,248,0.28); }
+    .pill.violet { background: var(--violet-soft); color: #c4b5fd; border-color: rgba(167,139,250,0.28); }
+
+    /* Mode Segmented Switch */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg button.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Week Selector Horizontal Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .week-btn {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .week-btn strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .week-btn small {
+      display: block;
+      font-size: 10px;
+      margin-top: 2px;
+      color: var(--muted);
+    }
+
+    .week-btn.active {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    .week-btn.done::after {
+      content: "✓";
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 10px;
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    /* Week Plan Summary */
+    .plan-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .meta-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .meta-box .lbl {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-box .val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ex-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      gap: 6px;
+      margin-top: 8px;
     }
 
-    .phase-pill {
+    .ex-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    .ex-item .idx {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--sky);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ex-item .ex-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-item .ex-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ex-item .ex-cue {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ex-item .ex-dur {
+      font-size: 11px;
+      color: var(--amber);
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toggle row */
+    .toggle-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+
+    .chip-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 7px 11px;
       border-radius: 999px;
-      background: var(--phase-soft);
-      border: 1px solid color-mix(in srgb, var(--phase) 42%, transparent);
-      color: var(--phase);
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elev);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chip-toggle.on {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Form Controls */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--sky);
+    }
+
+    /* Presets */
+    .preset-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+
+    .preset-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b52, #f43f5e);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(255, 92, 69, 0.28);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    /* Fullscreen Active Timer Overlay */
+    .timer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 16px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      max-width: 100%;
+      overflow-y: auto;
+    }
+    .timer-overlay.active {
+      display: flex;
+    }
+
+    .timer-inner {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phase-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
     .ring-wrap {
       position: relative;
-      width: min(286px, 76vw);
-      height: min(286px, 76vw);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
+      width: min(270px, 74vw);
+      height: min(270px, 74vw);
+      margin: 2px auto;
+      display: grid;
+      place-items: center;
     }
 
     .ring-wrap svg {
@@ -212,1310 +569,2276 @@
       transform: rotate(-90deg);
     }
 
-    .ring-track {
-      fill: none;
-      stroke: rgba(148, 163, 184, 0.14);
-      stroke-width: 14;
-    }
-
-    .ring-progress {
-      fill: none;
-      stroke: var(--phase);
-      stroke-width: 14;
-      stroke-linecap: round;
-      transition: stroke 0.25s ease;
-      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--phase) 45%, transparent));
-    }
-
     .ring-center {
-      position: relative;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
       z-index: 2;
+      padding: 0 18px;
     }
 
-    .time-display {
-      font-size: clamp(58px, 16vw, 76px);
+    .timer-digits {
+      font-size: clamp(48px, 14vw, 66px);
       font-weight: 800;
       line-height: 1;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .round-display {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-dim);
+      letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
     }
 
-    .next-display {
-      font-size: 12px;
+    .timer-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
       font-weight: 600;
-      color: var(--phase);
-      min-height: 16px;
     }
 
-    .stats-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat-box {
-      background: rgba(9, 13, 20, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.11);
-      border-radius: 14px;
-      padding: 9px 6px;
+    .move-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
       text-align: center;
     }
 
-    .stat-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 3px;
+    .move-now {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
     }
 
-    .stat-val {
-      font-size: 15px;
-      font-weight: 700;
+    .move-cue {
+      font-size: 12px;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .move-next {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Live Watch HR Companion Panel inside Timer */
+    .watch-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 12px;
+    }
+
+    .watch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bpm-display {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .bpm-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
-    .controls {
-      width: 100%;
+    .bpm-unit {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .zone-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+      margin-bottom: 9px;
+      background: #1e293b;
+    }
+    .zone-seg { height: 100%; }
+    .zone-marker {
+      position: absolute;
+      top: -3px;
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(0,0,0,0.8);
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+    }
+
+    .bpm-steppers {
       display: grid;
-      grid-template-columns: 1fr 1.65fr 1fr;
-      gap: 10px;
-      margin-top: 2px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .bpm-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bpm-btn.log {
+      background: var(--emerald-soft);
+      border-color: rgba(16,185,129,0.4);
+      color: #6ee7b7;
+      font-size: 11.5px;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 8px;
     }
 
     .ctrl-btn {
-      appearance: none;
       border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.72);
+      background: var(--card-2);
       color: var(--text);
-      border-radius: 16px;
-      min-height: 54px;
-      font-size: 15px;
+      border-radius: 14px;
+      padding: 13px 8px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
-
-    .ctrl-btn:active { transform: scale(0.97); }
-
-    .ctrl-btn.primary {
-      background: var(--phase);
-      color: #071018;
+    .ctrl-btn.pause {
+      background: var(--coral);
       border-color: transparent;
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--phase) 32%, transparent);
+      color: #fff;
     }
 
-    .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .notice {
-      font-size: 12px;
-      line-height: 1.4;
-      color: #cbd5e1;
-      background: rgba(255, 176, 32, 0.1);
-      border: 1px solid rgba(255, 176, 32, 0.28);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .notice strong { color: var(--prep); }
-
-    .notice button {
-      border: none;
-      background: transparent;
-      color: var(--text-dim);
-      font-size: 16px;
-      padding: 0 4px;
-      cursor: pointer;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
-    }
-
-    .presets-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .presets-scroll::-webkit-scrollbar { display: none; }
-
-    .preset-btn {
-      flex: 0 0 auto;
-      appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(9, 13, 20, 0.65);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: left;
-      cursor: pointer;
-      touch-action: manipulation;
-      min-width: 118px;
-    }
-
-    .preset-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .preset-name {
-      font-size: 13px;
-      font-weight: 700;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .preset-meta {
-      font-size: 11px;
-      color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .settings-grid {
+    /* Watch & Stats cards */
+    .stat-hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
-    .stepper {
-      background: rgba(9, 13, 20, 0.58);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 15px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .stat-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
     }
 
-    .stepper-label {
+    .stat-box .k {
       font-size: 11px;
-      font-weight: 700;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
     }
 
-    .stepper-row {
+    .stat-box .v {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box .s {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    /* Zone table */
+    .zone-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      border-left: 4px solid var(--dim);
     }
 
-    .step-btn {
-      appearance: none;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+    .zone-row strong { font-weight: 700; }
+    .zone-row .zbpm { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    /* Shortcut box */
+    .code-box {
+      background: #0b1019;
       border: 1px solid var(--border);
-      background: #1e293b;
-      color: var(--text);
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      touch-action: manipulation;
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      word-break: break-all;
+      line-height: 1.45;
+      margin: 8px 0;
+    }
+
+    .step-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .step-list li { margin-bottom: 5px; }
+    .step-list strong { color: var(--text); }
+
+    /* History list */
+    .hist-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+
+    .hist-top {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
     }
 
-    .step-btn:active { transform: scale(0.92); background: #334155; }
-
-    .step-val {
-      font-size: 17px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-      min-width: 48px;
+    .hist-title {
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
-    .toggles { display: flex; flex-direction: column; gap: 8px; }
+    .hist-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
 
-    .toggle-row {
+    .hist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Switch rows in settings */
+    .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(9, 13, 20, 0.52);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 14px;
-      padding: 10px 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-row .lbl { font-size: 13.5px; font-weight: 600; }
+    .switch-row .sub { font-size: 11px; color: var(--muted); }
 
-    .toggle-info { display: flex; flex-direction: column; gap: 2px; }
-    .toggle-info span:first-child { font-size: 14px; font-weight: 600; }
-    .toggle-info span:last-child { font-size: 11px; color: var(--text-dim); }
-
-    .switch {
-      position: relative;
-      width: 50px;
-      height: 30px;
-      flex-shrink: 0;
-    }
-
-    .switch input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #334155;
+    .toggle-sw {
+      width: 46px;
+      height: 26px;
       border-radius: 999px;
-      transition: 0.2s ease;
+      background: #273244;
+      position: relative;
+      border: none;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
     }
-
-    .slider::before {
+    .toggle-sw::after {
       content: "";
       position: absolute;
-      width: 24px;
-      height: 24px;
-      left: 3px;
       top: 3px;
-      background: #fff;
+      left: 3px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      transition: 0.2s ease;
+      background: #fff;
+      transition: transform 0.18s ease;
+    }
+    .toggle-sw.on { background: var(--emerald); }
+    .toggle-sw.on::after { transform: translateX(20px); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(11, 15, 24, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px calc(var(--safe-bottom) + 7px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
 
-    .switch input:checked + .slider { background: var(--accent); }
-    .switch input:checked + .slider::before { transform: translateX(20px); }
-
-    .bpm-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 2px 2px;
-    }
-
-    .bpm-wrap input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 28px;
-    }
-
-    .bpm-badge {
-      font-size: 13px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      min-width: 68px;
-      text-align: right;
-    }
-
-    .inline-weight {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(9, 13, 20, 0.52);
-      border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-
-    .weight-controls { display: flex; align-items: center; gap: 6px; }
-
-    .history-list {
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      background: rgba(9, 13, 20, 0.5);
-      border: 1px solid rgba(148, 163, 184, 0.09);
-      border-radius: 12px;
-      padding: 9px 11px;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--coral); background: var(--coral-soft); }
 
-    .history-item .h-meta { color: var(--text-dim); font-variant-numeric: tabular-nums; }
-    .empty-history { font-size: 12px; color: var(--text-dim); text-align: center; padding: 10px 0; }
-
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      z-index: 110;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px;
-      padding-bottom: max(16px, var(--safe-bottom));
-      z-index: 100;
+      padding: 12px;
     }
+    .modal-backdrop.active { display: flex; }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
+    .modal-sheet {
       width: 100%;
       max-width: 480px;
-      background: #131c2b;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 22px;
+      padding: 18px 16px calc(var(--safe-bottom) + 16px);
+      max-height: 90dvh;
+      overflow-y: auto;
     }
 
-    .modal h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
-    .modal p, .modal li { margin: 0; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
-    .modal ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 200;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      transition: transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
 
-    .summary-note {
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 240, 138, 0.35);
-      border-radius: 14px;
-      padding: 11px 12px;
-      font-size: 13px;
-      color: #dcfce7;
-      line-height: 1.45;
+    .chart-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-top: 8px;
     }
 
-    .disabled-controls { opacity: 0.55; pointer-events: none; }
-    .offline-tag { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .small-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin: 6px 0 0;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .flash-ring {
+      animation: ringFlash 0.35s ease;
+    }
+    @keyframes ringFlash {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.7); }
+      100% { filter: brightness(1); }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-dot"></span>
-        <h1>İp Atlama Sayacı</h1>
+        <div class="brand-badge">🫀</div>
+        <div>
+          <h1>VO2max İp Atlama Sayacı</h1>
+          <span id="topSubtitle">8 Hafta Plan • Apple Watch Hibrit</span>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="chip-btn accent" id="testSoundBtn" type="button">Sesi Test Et</button>
-        <button class="chip-btn" id="installHelpBtn" type="button">Kurulum</button>
-      </div>
+      <button class="hr-pill-top" id="topHrPill" onclick="switchTab('watch')">
+        <span class="hr-dot" id="topHrDot"></span>
+        <span id="topHrText">Watch</span>
+      </button>
     </header>
 
-    <section class="timer-card" aria-label="Antrenman Sayacı">
-      <div class="phase-pill" id="phaseLabel">HAZIR</div>
+    <!-- VIEW 1: ANTRENMAN (VO2MAX 8 HAFTA + SERBEST SAYAÇ) -->
+    <section class="view active" id="view-workout">
+      <div class="seg">
+        <button id="modeVo2Btn" class="active" onclick="setWorkoutMode('vo2')">8 Haftalık VO2max</button>
+        <button id="modeFreeBtn" onclick="setWorkoutMode('free')">Serbest Sayaç</button>
+      </div>
 
-      <div class="ring-wrap">
-        <svg viewBox="0 0 260 260" aria-hidden="true">
-          <circle class="ring-track" cx="130" cy="130" r="114"></circle>
-          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="114"
-                  stroke-dasharray="716.28" stroke-dashoffset="0"></circle>
+      <!-- VO2MAX PANEL -->
+      <div id="vo2Panel">
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Hafta Seçimi (30/30 → Norveç 4×4)</h2>
+            <span class="pill coral" id="weekProgressBadge">0/8 Bitti</span>
+          </div>
+          <div class="week-grid" id="weekGrid"></div>
+
+          <div class="card-title-row" style="margin-top:4px; margin-bottom:4px;">
+            <div>
+              <h3 class="card-title" id="selWeekTitle" style="font-size:15.5px;">Hafta 1: 30/30 Temel</h3>
+              <div class="small-note" id="selWeekDates" style="margin-top:2px;">28 Ara 2026 – 3 Oca 2027</div>
+            </div>
+            <span class="pill emerald" id="selWeekZoneBadge">Hedef 172–181 bpm</span>
+          </div>
+
+          <div class="plan-meta">
+            <div class="meta-box">
+              <div class="lbl">Çalış / Dinlen</div>
+              <div class="val" id="selWeekWorkRest">30 / 30 sn</div>
+            </div>
+            <div class="meta-box">
+              <div class="lbl">Tur / Sert İş</div>
+              <div class="val" id="selWeekRounds">12 / 6 dk</div>
+            </div>
+            <div class="meta-box">
+              <div class="lbl">Tahmini Süre</div>
+              <div class="val" id="selWeekTotal">~22 dk</div>
+            </div>
+          </div>
+
+          <div class="toggle-chips">
+            <button class="chip-toggle on" id="toggleWarmup" onclick="toggleExtra('warmup')">🔥 Isınma (6 dk)</button>
+            <button class="chip-toggle on" id="toggleCooldown" onclick="toggleExtra('cooldown')">❄️ Soğuma (4 dk)</button>
+          </div>
+
+          <div class="card-title-row" style="margin-bottom:4px;">
+            <span class="card-title" style="font-size:12.5px; color:var(--muted);">Hareket Akışı</span>
+            <span class="pill sky" id="selWeekModeLabel">Tur bazlı dönüşüm</span>
+          </div>
+          <div class="ex-list" id="selWeekExList"></div>
+
+          <p class="small-note" id="selWeekTip" style="margin-top:10px;"></p>
+
+          <div style="margin-top:14px;">
+            <button class="btn btn-primary" onclick="startSelectedWorkout()">
+              ▶ Antrenmanı Başlat
+            </button>
+          </div>
+        </div>
+
+        <!-- Apple Watch Quick Pre-Workout Hint -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-title-row" style="margin-bottom:4px;">
+            <span class="card-title" style="font-size:13px;">⌚ Apple Watch Eşlik Rehberi</span>
+            <span class="pill amber" id="preWatchTarget">HR% 90–95</span>
+          </div>
+          <p class="small-note" style="margin-top:0;">
+            Başlarken Apple Watch'ında <strong>Antrenman → İp Atlama</strong> veya <strong>HIIT</strong> başlat. Sayaç ekranındaki <strong>−/+ BPM</strong> butonlarıyla dinlenme aralarında anlık nabzını 1 saniyede kaydedebilir; seans sonrası <strong>Kestirmeler</strong> ile otomatik aktarabilirsin.
+          </p>
+        </div>
+      </div>
+
+      <!-- FREE TIMER PANEL -->
+      <div id="freePanel" style="display:none;">
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Hızlı Hazır Ayarlar</h2>
+          </div>
+          <div class="preset-row">
+            <button class="preset-btn" onclick="applyFreePreset(30,30,12,'30/30 Temel')">30/30 × 12</button>
+            <button class="preset-btn" onclick="applyFreePreset(60,60,10,'60/60 Köprü')">60/60 × 10</button>
+            <button class="preset-btn" onclick="applyFreePreset(20,10,8,'Tabata')">Tabata 20/10</button>
+            <button class="preset-btn" onclick="applyFreePreset(240,180,4,'Norveç 4×4')">Norveç 4×4</button>
+            <button class="preset-btn" onclick="applyFreePreset(180,60,5,'Boks Turu 3 dk')">Boks 3 dk × 5</button>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="freeWorkSec">Çalışma (saniye)</label>
+              <input id="freeWorkSec" type="number" min="5" max="900" value="30" />
+            </div>
+            <div class="field">
+              <label for="freeRestSec">Dinlenme (saniye)</label>
+              <input id="freeRestSec" type="number" min="0" max="600" value="30" />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="freeRounds">Tur</label>
+              <input id="freeRounds" type="number" min="1" max="50" value="12" />
+            </div>
+            <div class="field">
+              <label for="freeWarmupMin">Isınma (dk)</label>
+              <input id="freeWarmupMin" type="number" min="0" max="20" value="3" />
+            </div>
+            <div class="field">
+              <label for="freeCooldownMin">Soğuma (dk)</label>
+              <input id="freeCooldownMin" type="number" min="0" max="20" value="2" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <label for="freeLabel">Seans Adı</label>
+            <input id="freeLabel" type="text" value="Serbest İp Atlama" placeholder="Örn. İp Atlama HIIT" />
+          </div>
+
+          <button class="btn btn-primary" onclick="startSelectedWorkout()">
+            ▶ Serbest Sayacı Başlat
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: APPLE WATCH & NABIZ -->
+    <section class="view" id="view-watch">
+      <div class="stat-hero-grid">
+        <div class="stat-box">
+          <div class="k">Maks. Nabız (Tanaka)</div>
+          <div class="v" id="statHrMax">191</div>
+          <div class="s" id="statHrMaxSub">25 yaş • 208 − 0.7×yaş</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Tahmini VO2max</div>
+          <div class="v" id="statVo2">—</div>
+          <div class="s" id="statVo2Cat">Dinlenik nabız gir</div>
+        </div>
+      </div>
+
+      <!-- Resting HR & Apple Watch Cardio Fitness Entry -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Sabah Dinlenik Nabzı & VO2max Kaydet</h2>
+          <span class="pill sky">Apple Sağlık uyumlu</span>
+        </div>
+        <div class="form-grid-3" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="inRhr">Dinlenik Nabız</label>
+            <input id="inRhr" type="number" min="30" max="120" placeholder="ör. 58" />
+          </div>
+          <div class="field">
+            <label for="inWatchVo2">Watch VO2max</label>
+            <input id="inWatchVo2" type="number" step="0.1" min="15" max="90" placeholder="ör. 47.5" />
+          </div>
+          <div class="field">
+            <label for="inHrDate">Tarih</label>
+            <input id="inHrDate" type="date" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-emerald" onclick="saveRestingHrLog()">Kaydet & Hesapla</button>
+        </div>
+        <p class="small-note">
+          Formül: <strong>15,3 × (HR<sub>maks</sub> ÷ HR<sub>dinlenik</sub>)</strong>. 3 sabah üst üste ölçüp ortalamayı girmek en sağlıklı eğilimi verir.
+        </p>
+      </div>
+
+      <!-- Apple Shortcuts (Kestirmeler) Auto-Sync Bridge -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Otomatik Apple Watch Aktarımı (Kestirmeler)</h2>
+          <span class="pill violet">Mac / Xcode gerekmez</span>
+        </div>
+        <p class="small-note" style="margin-top:0;">
+          iOS Safari, Apple Watch'tan canlı Web Bluetooth nabız akışına izin vermez. Bunun yerine iPhone <strong>Kestirmeler</strong> uygulamasıyla Apple Sağlık'taki son <strong>Dinlenik Nabız</strong> ve <strong>VO2max</strong> verini tek dokunuşla bu uygulamaya aktarabilirsin:
+        </p>
+        <div class="code-box" id="shortcutUrlBox">https://SENIN-SİTEN.github.io/REPO/?rhr=58&avgHr=168&maxHr=181&vo2=48.2</div>
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+          <button class="btn btn-secondary btn-sm" onclick="copyShortcutTemplate()">Şablon URL'yi Kopyala</button>
+          <button class="btn btn-secondary btn-sm" onclick="simulateShortcutSync()">Test Verisi Dene</button>
+        </div>
+        <ol class="step-list">
+          <li>iPhone'da <strong>Kestirmeler → (+) Yeni Kestirme</strong> aç.</li>
+          <li><strong>Sağlık Örneklerini Bul</strong> ekle → Tür: <em>Dinlenik Kalp Atış Hızı</em> (Sırala: Başlangıç Tarihi, En Yeni, Limit: 1). Aynı şekilde <em>VO2 Maks</em> ve <em>Kalp Atış Hızı</em> (Maks) ekleyebilirsin.</li>
+          <li><strong>URL Aç</strong> işlemini ekle, yukarıdaki şablonu yapıştır ve sayıların yerine bulduğun değişkenleri yerleştir.</li>
+          <li>Kestirmeyi çalıştırdığında bu uygulama açılır ve veriler otomatik olarak grafik ve geçmişe kaydedilir.</li>
+        </ol>
+      </div>
+
+      <!-- Optional Web Bluetooth Panel (for BLE Straps / Bluefy on iOS) -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Canlı Bluetooth Nabız Sensörü (BLE)</h2>
+          <span class="pill" id="bleStatusPill">Kontrol ediliyor</span>
+        </div>
+        <p class="small-note" id="bleDesc" style="margin-top:0;"></p>
+        <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+          <button class="btn btn-secondary" id="bleConnectBtn" onclick="toggleBleConnect()">Bluetooth Sensör Bağla</button>
+          <button class="btn btn-danger btn-sm" id="bleDisconnectBtn" style="display:none;" onclick="disconnectBle()">Kes</button>
+        </div>
+      </div>
+
+      <!-- HR Zones Table -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Kişisel Nabız Bölgelerin</h2>
+          <span class="pill coral" id="zoneFormulaLabel">%HRmax</span>
+        </div>
+        <div id="zonesList"></div>
+      </div>
+
+      <!-- Trend SVG Chart -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">VO2max & Dinlenik Nabız Trendi</h2>
+          <span class="pill" id="hrLogCount">0 kayıt</span>
+        </div>
+        <div class="chart-box" id="vo2ChartBox"></div>
+        <div id="hrLogList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: GEÇMİŞ -->
+    <section class="view" id="view-history">
+      <div class="stat-hero-grid">
+        <div class="stat-box">
+          <div class="k">Toplam Seans</div>
+          <div class="v" id="histTotalCount">0</div>
+          <div class="s" id="histTotalMin">0 dk toplam</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Tahmini Kalori</div>
+          <div class="v" id="histTotalKcal">0</div>
+          <div class="s" id="histWeightNote">63,5 kg bazlı</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Tamamlanan Antrenmanlar</h2>
+          <button class="btn btn-secondary btn-sm" onclick="exportBackupJson()">JSON Yedek</button>
+        </div>
+        <div id="sessionsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: AYARLAR -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Profil & Nabız Hesabı</h2>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="setAge">Yaş</label>
+            <input id="setAge" type="number" min="14" max="90" value="25" />
+          </div>
+          <div class="field">
+            <label for="setWeight">Kilo (kg)</label>
+            <input id="setWeight" type="number" step="0.1" min="35" max="200" value="63.5" />
+          </div>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="setHeight">Boy (cm)</label>
+            <input id="setHeight" type="number" min="120" max="230" value="174" />
+          </div>
+          <div class="field">
+            <label for="setHrMaxOverride">Maks. Nabız (opsiyonel)</label>
+            <input id="setHrMaxOverride" type="number" min="130" max="230" placeholder="Otomatik (Tanaka)" />
+          </div>
+        </div>
+        <button class="btn btn-emerald" onclick="saveProfile()">Profili Kaydet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Ses, Anons ve Ekran</h2>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="lbl">Boks Zili (Başla / Bitir)</div>
+            <div class="sub">Gerçekçi metalik Web Audio boks zili</div>
+          </div>
+          <button class="toggle-sw on" id="swBell" onclick="toggleSetting('bell')"></button>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="lbl">60 sn Hareket Geçiş Sesi</div>
+            <div class="sub">2/3/4 dk bloklarda her dakika bip verir</div>
+          </div>
+          <button class="toggle-sw on" id="swSubBeep" onclick="toggleSetting('subBeep')"></button>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="lbl">Türkçe Sesli Anons</div>
+            <div class="sub">Hareket adı ve hedef nabız bandını okur</div>
+          </div>
+          <button class="toggle-sw on" id="swVoice" onclick="toggleSetting('voice')"></button>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="lbl">3-2-1 Geri Sayım Bipleri</div>
+            <div class="sub">Faz bitiminden önce uyarı</div>
+          </div>
+          <button class="toggle-sw on" id="swCountBeep" onclick="toggleSetting('countBeep')"></button>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="lbl">Ekranı Açık Tut (Wake Lock)</div>
+            <div class="sub">Sayaç çalışırken ekran kapanmasını engeller</div>
+          </div>
+          <button class="toggle-sw on" id="swWake" onclick="toggleSetting('wake')"></button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-secondary btn-sm" onclick="testBellAudio()">Zili Test Et</button>
+          <button class="btn btn-secondary btn-sm" onclick="testVoiceAudio()">Anonsu Test Et</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">Yedekleme & Veri</h2>
+          <span class="pill">v3.0 Offline</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="exportBackupJson()">JSON Dışa Aktar</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            JSON İçe Aktar
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">Tümünü Sıfırla</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-workout" onclick="switchTab('workout')">
+      <span class="ico">⏱️</span>
+      <span>Antrenman</span>
+    </button>
+    <button class="nav-btn" id="nav-watch" onclick="switchTab('watch')">
+      <span class="ico">⌚</span>
+      <span>Watch</span>
+    </button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
+      <span class="ico">📊</span>
+      <span>Geçmiş</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span>
+      <span>Ayarlar</span>
+    </button>
+  </nav>
+
+  <!-- ACTIVE TIMER OVERLAY -->
+  <div class="timer-overlay" id="timerOverlay">
+    <div class="timer-inner">
+      <div class="timer-head">
+        <span class="phase-badge" id="tPhaseBadge">HAZIRLAN</span>
+        <span class="pill" id="tRoundBadge">Tur 1 / 12</span>
+        <span class="pill amber" id="tKcalBadge">0 kcal</span>
+      </div>
+
+      <div class="ring-wrap" id="tRingWrap">
+        <svg viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="114" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14"></circle>
+          <circle id="tRingArc" cx="130" cy="130" r="114" fill="none" stroke="#ff5c45" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="716.28" stroke-dashoffset="0"></circle>
         </svg>
         <div class="ring-center">
-          <div class="time-display" id="timeDisplay">00:30</div>
-          <div class="round-display" id="roundDisplay">Tur 1 / 8</div>
-          <div class="next-display" id="nextDisplay">Toplam 08:00</div>
+          <div class="timer-digits" id="tDigits">00:10</div>
+          <div class="timer-sub" id="tTotalLeft">Toplam kalan: 00:00</div>
         </div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-label">Kalan Toplam</div>
-          <div class="stat-val" id="totalRemaining">08:00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tahmini Kalori</div>
-          <div class="stat-val" id="estCalories">~66 kcal</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tempo</div>
-          <div class="stat-val" id="tempoStat">Kapalı</div>
-        </div>
+      <div class="move-card">
+        <div class="small-note" id="tTargetHrTxt" style="margin:0; color:var(--sky); font-weight:700;">Hedef Nabız: 172–181 bpm</div>
+        <div class="move-now" id="tMoveNow">Hazırlan</div>
+        <div class="move-cue" id="tMoveCue">Apple Watch antrenmanını başlat</div>
+        <div class="move-next" id="tMoveNext">Sıradaki: Tempolu ip atlama</div>
       </div>
 
-      <div class="controls">
-        <button class="ctrl-btn" id="resetBtn" type="button">Sıfırla</button>
-        <button class="ctrl-btn primary" id="startPauseBtn" type="button">Başlat</button>
-        <button class="ctrl-btn" id="skipBtn" type="button" disabled>Geç</button>
-      </div>
-    </section>
-
-    <div class="notice" id="iosNotice">
-      <div>
-        <strong>iPhone Ses İpucu:</strong> Zil ve anons için telefonun yanındaki sessiz anahtarını kapat ve başlamadan önce <strong>Sesi Test Et</strong> butonuna dokun.
-      </div>
-      <button id="dismissNoticeBtn" type="button" aria-label="Kapat">×</button>
-    </div>
-
-    <section class="card" id="presetsCard">
-      <div class="card-title">
-        <span>Hazır Programlar</span>
-        <span class="offline-tag" id="offlineStatus">Kontrol ediliyor</span>
-      </div>
-      <div class="presets-scroll" id="presetsList"></div>
-    </section>
-
-    <section class="card" id="settingsCard">
-      <div class="card-title">
-        <span>Süre &amp; Tur Ayarları</span>
-        <span id="planSummary">30 / 30 sn · 8 tur</span>
-      </div>
-      <div class="settings-grid">
-        <div class="stepper">
-          <div class="stepper-label">Çalışma</div>
-          <div class="stepper-row">
-            <button class="step-btn" data-key="work" data-delta="-5" type="button">−</button>
-            <div class="step-val" id="valWork">30 sn</div>
-            <button class="step-btn" data-key="work" data-delta="5" type="button">+</button>
+      <!-- LIVE APPLE WATCH / HR CHECK-IN STRIP -->
+      <div class="watch-panel">
+        <div class="watch-top">
+          <div class="bpm-display">
+            <span style="font-size:18px;">❤️</span>
+            <span class="bpm-num" id="tBpmVal">--</span>
+            <span class="bpm-unit">BPM</span>
           </div>
+          <span class="pill" id="tBpmZone">Watch'tan gir / BLE</span>
         </div>
-        <div class="stepper">
-          <div class="stepper-label">Dinlenme</div>
-          <div class="stepper-row">
-            <button class="step-btn" data-key="rest" data-delta="-5" type="button">−</button>
-            <div class="step-val" id="valRest">30 sn</div>
-            <button class="step-btn" data-key="rest" data-delta="5" type="button">+</button>
-          </div>
+        <div class="zone-bar">
+          <div class="zone-seg" style="width:60%; background:#475569;"></div>
+          <div class="zone-seg" style="width:10%; background:#10b981;"></div>
+          <div class="zone-seg" style="width:10%; background:#f59e0b;"></div>
+          <div class="zone-seg" style="width:10%; background:#fb7185;"></div>
+          <div class="zone-seg" style="width:10%; background:#ff3b30;"></div>
+          <div class="zone-marker" id="tZoneMarker" style="left:0%; display:none;"></div>
         </div>
-        <div class="stepper">
-          <div class="stepper-label">Tur Sayısı</div>
-          <div class="stepper-row">
-            <button class="step-btn" data-key="rounds" data-delta="-1" type="button">−</button>
-            <div class="step-val" id="valRounds">8</div>
-            <button class="step-btn" data-key="rounds" data-delta="1" type="button">+</button>
-          </div>
-        </div>
-        <div class="stepper">
-          <div class="stepper-label">Hazırlık</div>
-          <div class="stepper-row">
-            <button class="step-btn" data-key="prep" data-delta="-1" type="button">−</button>
-            <div class="step-val" id="valPrep">5 sn</div>
-            <button class="step-btn" data-key="prep" data-delta="1" type="button">+</button>
-          </div>
+        <div class="bpm-steppers">
+          <button class="bpm-btn" onclick="adjustLiveBpm(-5)">−5</button>
+          <button class="bpm-btn" onclick="adjustLiveBpm(-1)">−1</button>
+          <button class="bpm-btn" onclick="adjustLiveBpm(1)">+1</button>
+          <button class="bpm-btn" onclick="adjustLiveBpm(5)">+5</button>
+          <button class="bpm-btn log" onclick="logCurrentBpmSample()">Kaydet</button>
         </div>
       </div>
 
-      <div class="inline-weight">
-        <div class="toggle-info">
-          <span>Vücut Ağırlığı</span>
-          <span>Kalori hesabı için</span>
-        </div>
-        <div class="weight-controls">
-          <button class="step-btn" data-key="weight" data-delta="-0.5" type="button">−</button>
-          <div class="step-val" id="valWeight">63.5 kg</div>
-          <button class="step-btn" data-key="weight" data-delta="0.5" type="button">+</button>
-        </div>
+      <div class="timer-controls">
+        <button class="ctrl-btn" onclick="skipTimerPhase(-1)">◀ Geri</button>
+        <button class="ctrl-btn pause" id="tPauseBtn" onclick="togglePause()">Duraklat</button>
+        <button class="ctrl-btn" onclick="skipTimerPhase(1)">Atla ▶</button>
       </div>
-    </section>
-
-    <section class="card">
-      <div class="card-title">
-        <span>Ses, Anons &amp; Ekran</span>
-        <span id="wakeBadge" style="font-size:11px; color:var(--text-dim);">Hazır</span>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-danger btn-sm" onclick="finishWorkoutEarly()">Bitir & Kaydet</button>
+        <span class="small-note" id="tSamplesCount" style="margin:0;">0 nabız örneği</span>
       </div>
-      <div class="toggles">
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span>Boks Zili &amp; Bipler</span>
-            <span>Başlangıç, son 3 sn ve bitiş zili</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggleBell" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span>Türkçe Sesli Anons</span>
-            <span>"Atla", "Dinlen", "Son 10 saniye"</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggleVoice" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span>Ritim Metronomu</span>
-            <span>Atlama kadansı için tık sesi</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggleMetronome">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="bpm-wrap" id="bpmRow" style="display:none;">
-          <input type="range" id="bpmRange" min="80" max="180" step="2" value="130">
-          <span class="bpm-badge" id="bpmBadge">130 BPM</span>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span>Ekranı Uyanık Tut</span>
-            <span>Antrenman sırasında kapanmayı önler</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggleWake" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-title">
-        <span>Son Antrenmanlar</span>
-        <button class="chip-btn" id="clearHistoryBtn" type="button" style="min-height:28px; padding:4px 9px; font-size:11px;">Temizle</button>
-      </div>
-      <div class="history-list" id="historyList"></div>
-    </section>
-  </div>
-
-  <!-- Summary Modal -->
-  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
-    <div class="modal">
-      <h2 id="summaryTitle">Antrenman Tamamlandı!</h2>
-      <div class="summary-grid">
-        <div class="stat-box">
-          <div class="stat-label">Süre</div>
-          <div class="stat-val" id="sumDuration">00:00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tur</div>
-          <div class="stat-val" id="sumRounds">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Yaklaşık</div>
-          <div class="stat-val" id="sumCalories">0 kcal</div>
-        </div>
-      </div>
-      <div class="summary-note" id="sumNote"></div>
-      <button class="ctrl-btn primary" id="closeSummaryBtn" type="button">Harika, Kapat</button>
     </div>
   </div>
 
-  <!-- iOS Install Help Modal -->
-  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-    <div class="modal">
-      <h2 id="installTitle">iPhone &amp; iPad'e Uygulama Olarak Ekle</h2>
-      <p id="standaloneNote">Bu sayaç internetsiz ve tam ekran çalışacak şekilde hazırlandı.</p>
-      <ol>
-        <li>Bu sayfayı <strong>Safari</strong> ile aç.</li>
-        <li>Alt çubuktaki <strong>Paylaş</strong> simgesine dokun (yukarı oklu kare).</li>
-        <li>Aşağı kaydırıp <strong>Ana Ekrana Ekle</strong> seçeneğine dokun.</li>
-        <li>Sağ üstteki <strong>Ekle</strong> butonuna bas. Ana ekranda ikon oluşur ve çevrimdışı açılır.</li>
-      </ol>
-      <button class="ctrl-btn primary" id="closeInstallBtn" type="button">Tamam</button>
+  <!-- POST-WORKOUT SAVE MODAL -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-sheet">
+      <div class="card-title-row">
+        <h2 class="card-title" style="font-size:17px;">🏁 Antrenman Özeti</h2>
+        <span class="pill emerald" id="sumDurationPill">0 dk</span>
+      </div>
+
+      <div class="plan-meta">
+        <div class="meta-box">
+          <div class="lbl">Sert İş</div>
+          <div class="val" id="sumWorkMin">0 dk</div>
+        </div>
+        <div class="meta-box">
+          <div class="lbl">Tahmini Kalori</div>
+          <div class="val" id="sumKcal">0 kcal</div>
+        </div>
+        <div class="meta-box">
+          <div class="lbl">Nabız Kaydı</div>
+          <div class="val" id="sumSampleCnt">0</div>
+        </div>
+      </div>
+
+      <div class="chart-box" id="sumHrChart" style="display:none; margin-bottom:10px;"></div>
+
+      <p class="small-note" style="margin-top:0; margin-bottom:8px;">
+        Apple Watch Antrenman özetindeki değerleri aşağıya ekleyerek kaydedebilirsin:
+      </p>
+      <div class="form-grid-3" style="margin-bottom:9px;">
+        <div class="field">
+          <label for="sumAvgHr">Ort. Nabız</label>
+          <input id="sumAvgHr" type="number" min="40" max="230" placeholder="ör. 166" />
+        </div>
+        <div class="field">
+          <label for="sumMaxHr">Maks. Nabız</label>
+          <input id="sumMaxHr" type="number" min="40" max="230" placeholder="ör. 180" />
+        </div>
+        <div class="field">
+          <label for="sumRecHr">1 dk Topar.</label>
+          <input id="sumRecHr" type="number" min="40" max="220" placeholder="ör. 135" />
+        </div>
+      </div>
+      <div class="form-grid-2" style="margin-bottom:9px;">
+        <div class="field">
+          <label for="sumWatchKcal">Watch Aktif kcal</label>
+          <input id="sumWatchKcal" type="number" min="0" max="2500" placeholder="Tahmini kullan" />
+        </div>
+        <div class="field">
+          <label for="sumRpe">Zorluk (RPE 1–10)</label>
+          <input id="sumRpe" type="number" min="1" max="10" value="8" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="sumNote">Not (isteğe bağlı)</label>
+        <input id="sumNote" type="text" placeholder="Örn. Baldırlar rahat, son tur 179 bpm" />
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="discardSessionModal()">İptal</button>
+        <button class="btn btn-emerald" style="flex:2;" onclick="commitSession()">Kaydet</button>
+      </div>
     </div>
   </div>
 
   <script>
-    (() => {
-      'use strict';
+    // ============== STORAGE KEYS ==============
+    const KEYS = {
+      profile: 'vo2_profile_v3',
+      settings: 'vo2_settings_v3',
+      sessions: 'vo2_sessions_v3',
+      weeksDone: 'vo2_weeks_done_v3',
+      hrLogs: 'vo2_hr_logs_v3',
+      lastBpm: 'vo2_last_bpm_v3'
+    };
 
-      const STORE_KEY = 'ip_atlama_sayaci_settings_v1';
-      const HISTORY_KEY = 'ip_atlama_sayaci_history_v1';
-      const CIRCUMFERENCE = 2 * Math.PI * 114;
+    // ============== 8-WEEK VO2MAX PLAN ==============
+    const VO2MAX_PLAN = [
+      {
+        week: 1,
+        short: "30/30",
+        title: "Hafta 1: 30/30 Temel",
+        dates: "28 Ara 2026 – 3 Oca 2027",
+        workSec: 30,
+        restSec: 30,
+        rounds: 12,
+        mode: "rotate",
+        tip: "Efor hedefi 10 üzerinden 8. 30 sn dinlenmede oturma, evde yürüyüp burundan nefes al.",
+        exercises: [
+          { name: "Tempolu ip atlama", cue: "Boxer step veya çift ayak", dur: "30 sn" },
+          { name: "High knees", cue: "Yerinde yüksek diz çekiş, kollar aktif", dur: "30 sn" },
+          { name: "Mountain climber", cue: "Tempolu, kalça sabit", dur: "30 sn" },
+          { name: "Vücut ağırlığı squat", cue: "Rahatsan son 10 sn hafif jump squat", dur: "30 sn" }
+        ]
+      },
+      {
+        week: 2,
+        short: "30/30+",
+        title: "Hafta 2: 30/30 Hacim",
+        dates: "4 – 10 Ocak 2027",
+        workSec: 30,
+        restSec: 30,
+        rounds: 16,
+        mode: "rotate",
+        tip: "Aynı 4'lü döngü 4 kez tekrarlanır (8 dk sert iş). Tendonlar alıştıysa tempo biraz daha canlı.",
+        exercises: [
+          { name: "Tempolu ip atlama", cue: "Boxer step veya çift ayak", dur: "30 sn" },
+          { name: "High knees", cue: "Yüksek kadans", dur: "30 sn" },
+          { name: "Mountain climber", cue: "Kalça düz, hızlı geçiş", dur: "30 sn" },
+          { name: "Vücut ağırlığı squat", cue: "Son 10 sn jump squat opsiyonel", dur: "30 sn" }
+        ]
+      },
+      {
+        week: 3,
+        short: "60/60",
+        title: "Hafta 3: 60/60 Köprü",
+        dates: "11 – 17 Ocak 2027",
+        workSec: 60,
+        restSec: 60,
+        rounds: 10,
+        mode: "rotate",
+        tip: "5 hareket sırayla 2 tur döner (10 dk sert iş). İlk 15 saniyeyi kontrollü başlat.",
+        exercises: [
+          { name: "Tempolu ip atlama", cue: "Sabit ritim", dur: "60 sn" },
+          { name: "High knees", cue: "Nefes ritmini koru", dur: "60 sn" },
+          { name: "Squat thrust", cue: "Şınavsız yarım burpee", dur: "60 sn" },
+          { name: "Mountain climber", cue: "Tempolu, omuzlar bilek hizasında", dur: "60 sn" },
+          { name: "Koşu adımı ip atlama", cue: "Hızlı ayak değişimi", dur: "60 sn" }
+        ]
+      },
+      {
+        week: 4,
+        short: "2dk/2dk",
+        title: "Hafta 4: 2 dk / 2 dk Köprü",
+        dates: "18 – 24 Ocak 2027",
+        workSec: 120,
+        restSec: 120,
+        rounds: 6,
+        mode: "subblocks_alt",
+        tip: "Tek ve çift turlar dönüşümlü ilerler. İlk dakikada depar atma; 2. dakikada hız düşmemeli.",
+        oddSubblocks: [
+          { sec: 60, name: "Tempolu ip atlama", cue: "Rampa dakikası — kontrollü hızlan" },
+          { sec: 60, name: "High knees", cue: "Hedef nabza otur" }
+        ],
+        evenSubblocks: [
+          { sec: 60, name: "Squat thrust / Burpee", cue: "Sürekli akış" },
+          { sec: 60, name: "Mountain climber", cue: "Bloğu yüksek nabızla bitir" }
+        ]
+      },
+      {
+        week: 5,
+        short: "3dk ×4",
+        title: "Hafta 5: 3 dk Eşik Blokları",
+        dates: "25 – 31 Ocak 2027",
+        workSec: 180,
+        restSec: 150,
+        rounds: 4,
+        mode: "subblocks",
+        tip: "0–1. dk rampa, 1–2. dk banda giriş, 2–3. dk plato. Her 60 sn'de sesli anons geçişi bildirir.",
+        subblocks: [
+          { sec: 60, name: "Tempolu ip atlama", cue: "Rampa — nabzı kontrollü yükselt" },
+          { sec: 60, name: "High knees / yarım burpee", cue: "Hedef nabız bandına gir" },
+          { sec: 60, name: "Mountain climber", cue: "Plato — nabzı düşürmeden bitir" }
+        ]
+      },
+      {
+        week: 6,
+        short: "3dk ×5",
+        title: "Hafta 6: 3 dk Hacim Artışı",
+        dates: "1 – 7 Şubat 2027",
+        workSec: 180,
+        restSec: 150,
+        rounds: 5,
+        mode: "subblocks",
+        tip: "Toplam 15 dk sert iş! Toparlanman iyiyse ayrı bir masa başı gününde 20–30 dk Zone 2 yürüyüş ekleyebilirsin.",
+        subblocks: [
+          { sec: 60, name: "Tempolu ip atlama", cue: "Rampa dakikası" },
+          { sec: 60, name: "High knees / yarım burpee", cue: "Hedef nabız bandı" },
+          { sec: 60, name: "Mountain climber / hızlı ip", cue: "Plato bitişi" }
+        ]
+      },
+      {
+        week: 7,
+        short: "4×4 Gir.",
+        title: "Hafta 7: Norveç 4×4 (Giriş)",
+        dates: "8 – 14 Şubat 2027",
+        workSec: 240,
+        restSec: 180,
+        rounds: 4,
+        mode: "subblocks",
+        tip: "Altın standarda geçiş! 3. dakikada tam burpee yerine şınavsız squat thrust kullanabilirsin.",
+        subblocks: [
+          { sec: 60, name: "Tempolu ip atlama", cue: "Rampa dakikası (depar yok)" },
+          { sec: 60, name: "High knees", cue: "Yüksek kadans" },
+          { sec: 60, name: "Squat thrust", cue: "Hedef nabız bandını sabit tut" },
+          { sec: 60, name: "Mountain climber", cue: "Stabil tempo ile tamamla" }
+        ]
+      },
+      {
+        week: 8,
+        short: "4×4 Tam",
+        title: "Hafta 8: Norveç 4×4 (Tam)",
+        dates: "15 – 21 Şubat 2027",
+        workSec: 240,
+        restSec: 180,
+        rounds: 4,
+        mode: "subblocks",
+        tip: "Zirve hafta! 48–72 saat sonra 3 sabah dinlenik nabız ölçüp Hafta 1 ile karşılaştır.",
+        subblocks: [
+          { sec: 60, name: "Tempolu ip atlama", cue: "Rampa dakikası" },
+          { sec: 60, name: "High knees", cue: "Yüksek kadans" },
+          { sec: 60, name: "Burpee", cue: "Hedef nabzı (%90–95) koru" },
+          { sec: 60, name: "Mountain climber", cue: "Tazeysen son 30 sn hızlı ip / jump squat" }
+        ]
+      }
+    ];
 
-      const PRESETS = [
-        { id: 'w1', name: '1. Hafta', work: 30, rest: 30, rounds: 8, prep: 5 },
-        { id: 'w2', name: '2. Hafta', work: 45, rest: 30, rounds: 8, prep: 5 },
-        { id: 'w3', name: '3. Hafta', work: 60, rest: 30, rounds: 8, prep: 5 },
-        { id: 'hiit', name: 'HIIT Sprint', work: 30, rest: 45, rounds: 6, prep: 5 },
-        { id: 'box', name: 'Boks Raundu', work: 180, rest: 60, rounds: 3, prep: 5 },
-        { id: 'quick', name: 'Hızlı 10 Dk', work: 60, rest: 30, rounds: 7, prep: 5 }
+    // ============== STATE ==============
+    let profile = loadJson(KEYS.profile, { age: 25, weight: 63.5, height: 174, hrMaxOverride: null });
+    let settings = loadJson(KEYS.settings, { bell: true, subBeep: true, voice: true, countBeep: true, wake: true });
+    let sessions = loadJson(KEYS.sessions, []);
+    let weeksDone = loadJson(KEYS.weeksDone, []);
+    let hrLogs = loadJson(KEYS.hrLogs, []);
+
+    let workoutMode = 'vo2';
+    let selectedWeek = 1;
+    let includeWarmup = true;
+    let includeCooldown = true;
+
+    // Timer Runtime State
+    let audioCtx = null;
+    let wakeLock = null;
+    let timerInterval = null;
+    let tQueue = []; // array of phases
+    let tIdx = 0;
+    let tPhaseEndMs = 0;
+    let tRemainingMs = 0;
+    let tPaused = false;
+    let tLastSecInt = -1;
+    let tLastSubIdx = -1;
+    let tSessionMeta = null;
+    let tLiveBpm = loadJson(KEYS.lastBpm, null);
+    let tBpmSamples = [];
+    let tElapsedWorkSec = 0;
+    let tElapsedTotalSec = 0;
+    let tLastTickMs = 0;
+    let tPendingSummary = null;
+
+    // BLE State
+    let bleDevice = null;
+    let bleChar = null;
+    let bleConnected = false;
+
+    // ============== HELPERS ==============
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getHrMax() {
+      if (profile.hrMaxOverride && Number(profile.hrMaxOverride) >= 130) {
+        return Math.round(Number(profile.hrMaxOverride));
+      }
+      return Math.round(208 - 0.7 * (Number(profile.age) || 25));
+    }
+
+    function getTargetBands() {
+      const m = getHrMax();
+      return {
+        max: m,
+        workLo: Math.round(m * 0.90),
+        workHi: Math.round(m * 0.95),
+        restLo: Math.round(m * 0.60),
+        restHi: Math.round(m * 0.70)
+      };
+    }
+
+    function getZoneInfo(bpm) {
+      const m = getHrMax();
+      const pct = bpm / m;
+      if (pct < 0.60) return { label: "Hafif / Isınma (<60%)", color: "#94a3b8", key: "z1" };
+      if (pct < 0.70) return { label: "Zone 2 / Aktif Dinl. (60–70%)", color: "#10b981", key: "z2" };
+      if (pct < 0.80) return { label: "Zone 3 / Aerobik (70–80%)", color: "#f59e0b", key: "z3" };
+      if (pct < 0.90) return { label: "Zone 4 / Eşik (80–90%)", color: "#fb7185", key: "z4" };
+      if (pct <= 0.96) return { label: "VO2max Hedef! (90–95%)", color: "#ff5c45", key: "z5" };
+      return { label: "Maksimum Efor (>95%)", color: "#c084fc", key: "max" };
+    }
+
+    function vo2Category(vo2) {
+      if (vo2 < 42) return "Geliştirilmeli";
+      if (vo2 < 47) return "Ortalama (18–25 yaş)";
+      if (vo2 < 52) return "Ortalamanın Üstü";
+      if (vo2 <= 60) return "İyi";
+      return "Mükemmel";
+    }
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // ============== AUDIO ENGINE ==============
+    function ensureAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function ringBellStrike(startOffset = 0, gainScale = 1.0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const partials = [
+        { f: 587.3, g: 0.30, d: 1.35 },
+        { f: 880.0, g: 0.22, d: 1.05 },
+        { f: 1297.5, g: 0.16, d: 0.85 },
+        { f: 1842.0, g: 0.11, d: 0.60 },
+        { f: 2320.0, g: 0.08, d: 0.42 }
       ];
+      partials.forEach((p) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(p.g * gainScale, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + p.d);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + p.d + 0.05);
+      });
+    }
 
-      const defaultSettings = {
-        work: 30,
-        rest: 30,
-        rounds: 8,
-        prep: 5,
-        weight: 63.5,
-        bell: true,
-        voice: true,
-        metronome: false,
-        bpm: 130,
-        wakeLock: true,
-        activePreset: 'w1',
-        hideNotice: false
+    function playBell(count = 1) {
+      if (!settings.bell) return;
+      for (let i = 0; i < count; i++) ringBellStrike(i * 0.28, i === count - 1 ? 1.0 : 0.78);
+    }
+
+    function playBeep(freq = 880, dur = 0.11, vol = 0.22) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function playSubTransition() {
+      if (!settings.subBeep) return;
+      playBeep(660, 0.09, 0.22);
+      setTimeout(() => playBeep(990, 0.14, 0.24), 110);
+    }
+
+    function speakTr(text) {
+      if (!settings.voice || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'tr-TR';
+        utt.rate = 1.04;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const tr = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('tr'));
+        if (tr) utt.voice = tr;
+        window.speechSynthesis.speak(utt);
+      } catch {}
+    }
+
+    function testBellAudio() { ensureAudio(); playBell(2); }
+    function testVoiceAudio() { ensureAudio(); speakTr("Sıradaki hareket: High knees. Hedef nabız yüz yetmiş iki ile yüz seksen bir."); }
+
+    // ============== WAKE LOCK ==============
+    async function requestWakeLock() {
+      if (!settings.wake || !('wakeLock' in navigator)) return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    }
+
+    // ============== NAVIGATION ==============
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      if (tab === 'watch') renderWatchView();
+      if (tab === 'history') renderHistoryView();
+      if (tab === 'settings') renderSettingsView();
+    }
+
+    function setWorkoutMode(mode) {
+      workoutMode = mode;
+      document.getElementById('modeVo2Btn').classList.toggle('active', mode === 'vo2');
+      document.getElementById('modeFreeBtn').classList.toggle('active', mode === 'free');
+      document.getElementById('vo2Panel').style.display = mode === 'vo2' ? 'block' : 'none';
+      document.getElementById('freePanel').style.display = mode === 'free' ? 'block' : 'none';
+    }
+
+    function toggleExtra(which) {
+      if (which === 'warmup') {
+        includeWarmup = !includeWarmup;
+        document.getElementById('toggleWarmup').classList.toggle('on', includeWarmup);
+      } else {
+        includeCooldown = !includeCooldown;
+        document.getElementById('toggleCooldown').classList.toggle('on', includeCooldown);
+      }
+      renderWeekDetail();
+    }
+
+    function applyFreePreset(work, rest, rounds, label) {
+      document.getElementById('freeWorkSec').value = work;
+      document.getElementById('freeRestSec').value = rest;
+      document.getElementById('freeRounds').value = rounds;
+      document.getElementById('freeLabel').value = label;
+      showToast(`${label} yüklendi`);
+    }
+
+    // ============== RENDER VO2MAX WEEKS ==============
+    function renderWeekGrid() {
+      const grid = document.getElementById('weekGrid');
+      grid.innerHTML = '';
+      VO2MAX_PLAN.forEach((w) => {
+        const btn = document.createElement('button');
+        btn.className = 'week-btn' + (w.week === selectedWeek ? ' active' : '') + (weeksDone.includes(w.week) ? ' done' : '');
+        btn.innerHTML = `<strong>H${w.week}</strong><small>${w.short}</small>`;
+        btn.onclick = () => {
+          selectedWeek = w.week;
+          renderWeekGrid();
+          renderWeekDetail();
+        };
+        grid.appendChild(btn);
+      });
+      document.getElementById('weekProgressBadge').textContent = `${weeksDone.length}/8 Bitti`;
+    }
+
+    function renderWeekDetail() {
+      const w = VO2MAX_PLAN.find((x) => x.week === selectedWeek) || VO2MAX_PLAN[0];
+      const b = getTargetBands();
+      document.getElementById('selWeekTitle').textContent = w.title;
+      document.getElementById('selWeekDates').textContent = w.dates;
+      document.getElementById('selWeekZoneBadge').textContent = `Hedef ${b.workLo}–${b.workHi} bpm`;
+      document.getElementById('preWatchTarget').textContent = `${b.workLo}–${b.workHi} bpm`;
+
+      const workLabel = w.workSec >= 60 ? `${w.workSec / 60} dk` : `${w.workSec} sn`;
+      const restLabel = w.restSec >= 60 ? `${(w.restSec / 60).toString().replace('.', ',')} dk` : `${w.restSec} sn`;
+      document.getElementById('selWeekWorkRest').textContent = `${workLabel} / ${restLabel}`;
+
+      const hardMin = Math.round((w.workSec * w.rounds) / 60 * 10) / 10;
+      document.getElementById('selWeekRounds').textContent = `${w.rounds} tur / ${String(hardMin).replace('.', ',')} dk`;
+
+      const coreSec = w.workSec * w.rounds + w.restSec * Math.max(0, w.rounds - 1);
+      const totalSec = coreSec + (includeWarmup ? 360 : 0) + (includeCooldown ? 240 : 0);
+      document.getElementById('selWeekTotal').textContent = `~${Math.round(totalSec / 60)} dk`;
+
+      const list = document.getElementById('selWeekExList');
+      list.innerHTML = '';
+      if (w.mode === 'rotate') {
+        document.getElementById('selWeekModeLabel').textContent = 'Her turda sıradaki hareket';
+        w.exercises.forEach((ex, i) => {
+          list.innerHTML += `<div class="ex-item">
+            <span class="idx">${i + 1}</span>
+            <div class="ex-main"><div class="ex-name">${ex.name}</div><div class="ex-cue">${ex.cue}</div></div>
+            <span class="ex-dur">${ex.dur}</span>
+          </div>`;
+        });
+      } else if (w.mode === 'subblocks_alt') {
+        document.getElementById('selWeekModeLabel').textContent = 'Tek/Çift tur • 60 sn geçiş';
+        list.innerHTML += `<div class="ex-item"><span class="idx">T</span><div class="ex-main"><div class="ex-name">Tek Turlar (1,3,5)</div><div class="ex-cue">1 dk Tempolu ip → 1 dk High knees</div></div><span class="ex-dur">2 dk</span></div>`;
+        list.innerHTML += `<div class="ex-item"><span class="idx">Ç</span><div class="ex-main"><div class="ex-name">Çift Turlar (2,4,6)</div><div class="ex-cue">1 dk Squat thrust/Burpee → 1 dk Mountain climber</div></div><span class="ex-dur">2 dk</span></div>`;
+      } else {
+        document.getElementById('selWeekModeLabel').textContent = 'Blok içi 60 sn geçiş';
+        w.subblocks.forEach((sb, i) => {
+          list.innerHTML += `<div class="ex-item">
+            <span class="idx">${i + 1}</span>
+            <div class="ex-main"><div class="ex-name">${sb.name}</div><div class="ex-cue">${sb.cue}</div></div>
+            <span class="ex-dur">${i}:00–${i + 1}:00</span>
+          </div>`;
+        });
+      }
+
+      document.getElementById('selWeekTip').textContent = w.tip;
+    }
+
+    // ============== BUILD WORKOUT QUEUE ==============
+    function buildQueue() {
+      const b = getTargetBands();
+      const q = [];
+
+      if (workoutMode === 'vo2') {
+        const w = VO2MAX_PLAN.find((x) => x.week === selectedWeek);
+        q.push({ type: 'prep', label: 'HAZIRLAN', dur: 10, round: 0, totalRounds: w.rounds, move: 'Hazırlan', cue: `Apple Watch'ta HIIT veya İp Atlama aç`, next: includeWarmup ? 'Isınma (6 dk)' : getFirstMoveName(w), met: 2.0, targetTxt: `Hedef: ${b.workLo}–${b.workHi} bpm` });
+        if (includeWarmup) {
+          q.push({
+            type: 'warmup', label: 'ISINMA', dur: 360, round: 0, totalRounds: w.rounds, met: 4.5,
+            targetTxt: `Zone 2 Isınma: ${b.restLo}–${b.restHi} bpm`,
+            subblocks: [
+              { sec: 120, name: 'Tempolu yürüyüş & eklem çevirme', cue: 'Bilek, omuz ve kalçayı aç' },
+              { sec: 120, name: 'Hafif ip atlama setleri', cue: '20–30 sn rahat tempo' },
+              { sec: 120, name: 'Dinamik seri', cue: '10 squat • 10 lunge • 20 jumping jack' }
+            ]
+          });
+        }
+        for (let r = 1; r <= w.rounds; r++) {
+          let workObj = {
+            type: 'work', label: 'SERT BLOK', dur: w.workSec, round: r, totalRounds: w.rounds, met: 11.2,
+            targetTxt: `Hedef Nabız: ${b.workLo}–${b.workHi} bpm (%90–95)`
+          };
+          if (w.mode === 'rotate') {
+            const ex = w.exercises[(r - 1) % w.exercises.length];
+            workObj.move = ex.name;
+            workObj.cue = ex.cue;
+          } else if (w.mode === 'subblocks_alt') {
+            workObj.subblocks = (r % 2 === 1) ? w.oddSubblocks : w.evenSubblocks;
+          } else {
+            workObj.subblocks = w.subblocks;
+          }
+          q.push(workObj);
+
+          if (r < w.rounds && w.restSec > 0) {
+            let nextEx = '';
+            if (w.mode === 'rotate') nextEx = w.exercises[r % w.exercises.length].name;
+            else if (w.mode === 'subblocks_alt') nextEx = ((r + 1) % 2 === 1) ? w.oddSubblocks[0].name : w.evenSubblocks[0].name;
+            else nextEx = w.subblocks[0].name;
+
+            q.push({
+              type: 'rest', label: 'AKTİF DİNLENME', dur: w.restSec, round: r, totalRounds: w.rounds, met: 3.5,
+              move: 'Yürü ve derin nefes al', cue: `Oturma — nabız ${b.restLo}–${b.restHi} bandına insin`,
+              next: `Tur ${r + 1}: ${nextEx}`,
+              targetTxt: `Aktif Dinlenme: ${b.restLo}–${b.restHi} bpm`
+            });
+          }
+        }
+        if (includeCooldown) {
+          q.push({
+            type: 'cooldown', label: 'SOĞUMA', dur: 240, round: w.rounds, totalRounds: w.rounds, met: 2.5,
+            targetTxt: 'Nabzı yavaşça düşür (<120 bpm)',
+            subblocks: [
+              { sec: 120, name: 'Yavaş yürüyüş & nefes', cue: 'Burundan 4 sn al / ağızdan 6 sn ver' },
+              { sec: 120, name: 'Esneme', cue: 'Baldır, ön bacak ve kalça fleksörleri' }
+            ]
+          });
+        }
+        tSessionMeta = { kind: 'vo2', week: w.week, title: w.title };
+      } else {
+        const workSec = Math.max(5, parseInt(document.getElementById('freeWorkSec').value, 10) || 30);
+        const restSec = Math.max(0, parseInt(document.getElementById('freeRestSec').value, 10) || 30);
+        const rounds = Math.max(1, parseInt(document.getElementById('freeRounds').value, 10) || 12);
+        const wMin = Math.max(0, parseInt(document.getElementById('freeWarmupMin').value, 10) || 0);
+        const cMin = Math.max(0, parseInt(document.getElementById('freeCooldownMin').value, 10) || 0);
+        const label = (document.getElementById('freeLabel').value || 'Serbest İp Atlama').trim();
+
+        q.push({ type: 'prep', label: 'HAZIRLAN', dur: 10, round: 0, totalRounds: rounds, move: 'Hazırlan', cue: 'İpini al, Apple Watch\'ı başlat', next: wMin > 0 ? `Isınma (${wMin} dk)` : label, met: 2.0, targetTxt: `Hedef: ${b.workLo}–${b.workHi} bpm` });
+        if (wMin > 0) {
+          q.push({ type: 'warmup', label: 'ISINMA', dur: wMin * 60, round: 0, totalRounds: rounds, move: 'Hafif ısınma', cue: 'Tempolu yürüyüş ve hafif ip', met: 4.5, targetTxt: `Zone 2: ${b.restLo}–${b.restHi} bpm` });
+        }
+        for (let r = 1; r <= rounds; r++) {
+          q.push({ type: 'work', label: 'ÇALIŞMA', dur: workSec, round: r, totalRounds: rounds, move: label, cue: `Tur ${r} — güçlü ve sabit ritim`, met: 11.2, targetTxt: `Hedef: ${b.workLo}–${b.workHi} bpm` });
+          if (r < rounds && restSec > 0) {
+            q.push({ type: 'rest', label: 'DİNLENME', dur: restSec, round: r, totalRounds: rounds, move: 'Aktif dinlenme', cue: 'Yürü, derin nefes al', next: `Tur ${r + 1}`, met: 3.5, targetTxt: `Dinlenme: ${b.restLo}–${b.restHi} bpm` });
+          }
+        }
+        if (cMin > 0) {
+          q.push({ type: 'cooldown', label: 'SOĞUMA', dur: cMin * 60, round: rounds, totalRounds: rounds, move: 'Soğuma & esneme', cue: 'Nabzı yavaşça düşür', met: 2.5, targetTxt: 'Toparlanma (<120 bpm)' });
+        }
+        tSessionMeta = { kind: 'free', week: null, title: label };
+      }
+
+      return q;
+    }
+
+    function getFirstMoveName(w) {
+      if (w.mode === 'rotate') return w.exercises[0].name;
+      if (w.mode === 'subblocks_alt') return w.oddSubblocks[0].name;
+      return w.subblocks[0].name;
+    }
+
+    // ============== TIMER ENGINE ==============
+    const RING_CIRC = 2 * Math.PI * 114;
+
+    function startSelectedWorkout() {
+      ensureAudio();
+      tQueue = buildQueue();
+      tIdx = 0;
+      tPaused = false;
+      tBpmSamples = [];
+      tElapsedWorkSec = 0;
+      tElapsedTotalSec = 0;
+      tLastTickMs = Date.now();
+      document.getElementById('tPauseBtn').textContent = 'Duraklat';
+      document.getElementById('tSamplesCount').textContent = '0 nabız örneği';
+      updateLiveBpmUi();
+
+      document.getElementById('timerOverlay').classList.add('active');
+      requestWakeLock();
+      enterPhase(0, true);
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(timerTick, 120);
+    }
+
+    function enterPhase(idx, announce = true) {
+      if (idx >= tQueue.length) {
+        completeWorkout();
+        return;
+      }
+      tIdx = Math.max(0, idx);
+      const p = tQueue[tIdx];
+      tRemainingMs = p.dur * 1000;
+      tPhaseEndMs = Date.now() + tRemainingMs;
+      tLastSecInt = p.dur;
+      tLastSubIdx = -1;
+
+      const badge = document.getElementById('tPhaseBadge');
+      const arc = document.getElementById('tRingArc');
+      badge.textContent = p.label;
+
+      const phaseColors = {
+        prep: '#38bdf8', warmup: '#f59e0b', work: '#ff5c45', rest: '#10b981', cooldown: '#a78bfa'
+      };
+      const col = phaseColors[p.type] || '#ff5c45';
+      badge.style.background = col + '26';
+      badge.style.color = col;
+      badge.style.border = `1px solid ${col}66`;
+      arc.style.stroke = col;
+
+      document.getElementById('tRoundBadge').textContent = p.round > 0 ? `Tur ${p.round} / ${p.totalRounds}` : p.label;
+      document.getElementById('tTargetHrTxt').textContent = p.targetTxt || '';
+
+      updatePhaseMoveUI(p, 0, false);
+
+      if (announce) {
+        if (p.type === 'work') {
+          playBell(1);
+          const firstMove = p.subblocks ? p.subblocks[0].name : p.move;
+          speakTr(`Tur ${p.round}. ${firstMove}.`);
+        } else if (p.type === 'rest') {
+          playBell(2);
+          speakTr(`Dinlenme. Yürü ve nefes al.`);
+        } else if (p.type === 'warmup') {
+          playBeep(660, 0.16, 0.22);
+          speakTr('Isınma başladı.');
+        } else if (p.type === 'cooldown') {
+          playBell(2);
+          speakTr('Soğuma başladı. Yavaşça yürüyüp esneyebilirsin.');
+        } else if (p.type === 'prep') {
+          speakTr('Hazırlan. Apple Watch antrenmanını başlat.');
+        }
+      }
+
+      // Flash ring slightly on transition
+      const rw = document.getElementById('tRingWrap');
+      rw.classList.remove('flash-ring');
+      void rw.offsetWidth;
+      rw.classList.add('flash-ring');
+    }
+
+    function updatePhaseMoveUI(p, elapsedInPhaseSec, announceSub) {
+      if (p.subblocks && p.subblocks.length > 0) {
+        let acc = 0;
+        let activeI = p.subblocks.length - 1;
+        for (let i = 0; i < p.subblocks.length; i++) {
+          acc += p.subblocks[i].sec;
+          if (elapsedInPhaseSec < acc) { activeI = i; break; }
+        }
+        const cur = p.subblocks[activeI];
+        const nxt = p.subblocks[activeI + 1];
+        document.getElementById('tMoveNow').textContent = cur.name;
+        document.getElementById('tMoveCue').textContent = cur.cue;
+        if (nxt) {
+          document.getElementById('tMoveNext').textContent = `Sıradaki: ${nxt.name}`;
+        } else {
+          const nextPhase = tQueue[tIdx + 1];
+          document.getElementById('tMoveNext').textContent = nextPhase ? `Sonraki faz: ${nextPhase.label}` : 'Son blok — güçlü bitir!';
+        }
+        if (activeI !== tLastSubIdx) {
+          const shouldSpeak = announceSub && tLastSubIdx >= 0;
+          tLastSubIdx = activeI;
+          if (shouldSpeak) {
+            playSubTransition();
+            speakTr(`Sıradaki hareket: ${cur.name}`);
+          }
+        }
+      } else {
+        document.getElementById('tMoveNow').textContent = p.move || p.label;
+        document.getElementById('tMoveCue').textContent = p.cue || '';
+        const nextPhase = tQueue[tIdx + 1];
+        document.getElementById('tMoveNext').textContent = p.next ? `Sıradaki: ${p.next}` : (nextPhase ? `Sonraki faz: ${nextPhase.label}` : 'Son blok!');
+      }
+    }
+
+    function calcRemainingTotalSec(curPhaseRemSec) {
+      let sum = curPhaseRemSec;
+      for (let i = tIdx + 1; i < tQueue.length; i++) sum += tQueue[i].dur;
+      return sum;
+    }
+
+    function calcEstimatedKcal() {
+      const weight = Number(profile.weight) || 63.5;
+      // kcal/min = MET * 3.5 * weight / 200 (rough per-phase accumulation)
+      let kcal = 0;
+      const elapsedCur = Math.max(0, (tQueue[tIdx]?.dur || 0) - Math.max(0, tRemainingMs / 1000));
+      for (let i = 0; i < tIdx; i++) {
+        kcal += (tQueue[i].met * 3.5 * weight / 200) * (tQueue[i].dur / 60);
+      }
+      if (tQueue[tIdx]) {
+        kcal += (tQueue[tIdx].met * 3.5 * weight / 200) * (elapsedCur / 60);
+      }
+      return Math.round(kcal);
+    }
+
+    function timerTick() {
+      if (tPaused || !tQueue[tIdx]) return;
+      const now = Date.now();
+      const dtSec = Math.max(0, Math.min(2, (now - tLastTickMs) / 1000));
+      tLastTickMs = now;
+
+      const p = tQueue[tIdx];
+      tRemainingMs = tPhaseEndMs - now;
+      if (p.type === 'work') tElapsedWorkSec += dtSec;
+      tElapsedTotalSec += dtSec;
+
+      if (tRemainingMs <= 0) {
+        enterPhase(tIdx + 1, true);
+        return;
+      }
+
+      const remSec = tRemainingMs / 1000;
+      const remInt = Math.ceil(remSec);
+      const elapsedInPhase = p.dur - remSec;
+
+      document.getElementById('tDigits').textContent = fmtMMSS(remSec);
+      document.getElementById('tTotalLeft').textContent = `Toplam kalan: ${fmtMMSS(calcRemainingTotalSec(remSec))}`;
+      document.getElementById('tKcalBadge').textContent = `${calcEstimatedKcal()} kcal`;
+
+      const frac = 1 - Math.max(0, Math.min(1, remSec / p.dur));
+      document.getElementById('tRingArc').style.strokeDashoffset = (RING_CIRC * frac).toFixed(2);
+
+      updatePhaseMoveUI(p, elapsedInPhase, true);
+
+      if (remInt !== tLastSecInt) {
+        tLastSecInt = remInt;
+        if (settings.countBeep && remInt >= 1 && remInt <= 3) {
+          playBeep(remInt === 1 ? 1174 : 880, 0.09, 0.22);
+        }
+      }
+    }
+
+    function togglePause() {
+      tPaused = !tPaused;
+      if (tPaused) {
+        tRemainingMs = Math.max(0, tPhaseEndMs - Date.now());
+        document.getElementById('tPauseBtn').textContent = 'Devam Et';
+      } else {
+        tPhaseEndMs = Date.now() + tRemainingMs;
+        tLastTickMs = Date.now();
+        document.getElementById('tPauseBtn').textContent = 'Duraklat';
+      }
+    }
+
+    function skipTimerPhase(dir) {
+      tLastTickMs = Date.now();
+      const next = tIdx + dir;
+      if (next < 0) enterPhase(0, false);
+      else if (next >= tQueue.length) completeWorkout();
+      else enterPhase(next, true);
+    }
+
+    function finishWorkoutEarly() {
+      completeWorkout(true);
+    }
+
+    function completeWorkout(early = false) {
+      clearInterval(timerInterval);
+      releaseWakeLock();
+      document.getElementById('timerOverlay').classList.remove('active');
+      if (!early) {
+        playBell(3);
+        speakTr('Tebrikler! Antrenman tamamlandı.');
+      }
+
+      const estKcal = calcEstimatedKcal();
+      const hrs = tBpmSamples.map((s) => s.bpm).filter((x) => x > 0);
+      const avgHr = hrs.length ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) : '';
+      const maxHr = hrs.length ? Math.max(...hrs) : '';
+
+      tPendingSummary = {
+        date: todayIso(),
+        timestamp: Date.now(),
+        kind: tSessionMeta?.kind || 'free',
+        week: tSessionMeta?.week || null,
+        title: tSessionMeta?.title || 'İp Atlama',
+        durationSec: Math.round(tElapsedTotalSec),
+        workSec: Math.round(tElapsedWorkSec),
+        kcal: estKcal,
+        samples: [...tBpmSamples],
+        completed: !early
       };
 
-      let settings = loadSettings();
-      let history = loadHistory();
+      document.getElementById('sumDurationPill').textContent = `${Math.max(1, Math.round(tElapsedTotalSec / 60))} dk`;
+      document.getElementById('sumWorkMin').textContent = `${(tElapsedWorkSec / 60).toFixed(1).replace('.', ',')} dk`;
+      document.getElementById('sumKcal').textContent = `${estKcal} kcal`;
+      document.getElementById('sumSampleCnt').textContent = `${hrs.length}`;
+      document.getElementById('sumAvgHr').value = avgHr;
+      document.getElementById('sumMaxHr').value = maxHr;
+      document.getElementById('sumRecHr').value = '';
+      document.getElementById('sumWatchKcal').value = '';
+      document.getElementById('sumRpe').value = 8;
+      document.getElementById('sumNote').value = '';
 
-      let status = 'idle'; // idle | running | paused | done
-      let phase = 'ready'; // ready | prep | work | rest | done
-      let currentRound = 1;
-      let phaseDurationMs = settings.work * 1000;
-      let remainingMs = settings.work * 1000;
-      let phaseEndTime = 0;
-      let lastWholeSec = null;
-      let announcedTen = false;
-      let tickerId = null;
-      let metronomeId = null;
-      let actualWorkMs = 0;
-      let actualRestMs = 0;
-      let lastTickTime = 0;
+      renderMiniHrChart('sumHrChart', tBpmSamples);
+      document.getElementById('saveModal').classList.add('active');
+    }
 
-      let audioCtx = null;
-      let trVoice = null;
-      let wakeLockSentinel = null;
+    function discardSessionModal() {
+      document.getElementById('saveModal').classList.remove('active');
+      tPendingSummary = null;
+    }
 
-      const $ = (id) => document.getElementById(id);
-      const ringProgress = $('ringProgress');
-      const phaseLabel = $('phaseLabel');
-      const timeDisplay = $('timeDisplay');
-      const roundDisplay = $('roundDisplay');
-      const nextDisplay = $('nextDisplay');
-      const totalRemaining = $('totalRemaining');
-      const estCalories = $('estCalories');
-      const tempoStat = $('tempoStat');
-      const startPauseBtn = $('startPauseBtn');
-      const resetBtn = $('resetBtn');
-      const skipBtn = $('skipBtn');
-      const presetsList = $('presetsList');
-      const presetsCard = $('presetsCard');
-      const settingsCard = $('settingsCard');
-      const planSummary = $('planSummary');
-      const bpmRow = $('bpmRow');
-      const bpmRange = $('bpmRange');
-      const bpmBadge = $('bpmBadge');
-      const wakeBadge = $('wakeBadge');
-      const iosNotice = $('iosNotice');
+    function commitSession() {
+      if (!tPendingSummary) return;
+      const avgHr = parseInt(document.getElementById('sumAvgHr').value, 10) || null;
+      const maxHr = parseInt(document.getElementById('sumMaxHr').value, 10) || null;
+      const recHr = parseInt(document.getElementById('sumRecHr').value, 10) || null;
+      const watchKcal = parseInt(document.getElementById('sumWatchKcal').value, 10) || null;
+      const rpe = parseInt(document.getElementById('sumRpe').value, 10) || null;
+      const note = document.getElementById('sumNote').value.trim();
 
-      function loadSettings() {
-        try {
-          const raw = localStorage.getItem(STORE_KEY);
-          if (raw) return { ...defaultSettings, ...JSON.parse(raw) };
-        } catch (e) {}
-        return { ...defaultSettings };
+      const rec = {
+        ...tPendingSummary,
+        avgHr, maxHr, recHr,
+        kcal: watchKcal !== null ? watchKcal : tPendingSummary.kcal,
+        rpe, note
+      };
+      sessions.unshift(rec);
+      saveJson(KEYS.sessions, sessions);
+
+      if (rec.kind === 'vo2' && rec.week && !weeksDone.includes(rec.week)) {
+        weeksDone.push(rec.week);
+        weeksDone.sort((a, b) => a - b);
+        saveJson(KEYS.weeksDone, weeksDone);
       }
 
-      function saveSettings() {
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) {}
+      document.getElementById('saveModal').classList.remove('active');
+      tPendingSummary = null;
+      renderWeekGrid();
+      showToast('Antrenman kaydedildi! 💪');
+      switchTab('history');
+    }
+
+    // ============== LIVE HR STEPPER & SAMPLING ==============
+    function adjustLiveBpm(delta) {
+      if (tLiveBpm === null || Number.isNaN(tLiveBpm)) tLiveBpm = 145;
+      tLiveBpm = Math.max(40, Math.min(220, tLiveBpm + delta));
+      saveJson(KEYS.lastBpm, tLiveBpm);
+      updateLiveBpmUi();
+    }
+
+    function logCurrentBpmSample(fromBle = false) {
+      if (!tLiveBpm) {
+        tLiveBpm = 150;
       }
-
-      function loadHistory() {
-        try {
-          const raw = localStorage.getItem(HISTORY_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return [];
-      }
-
-      function saveHistory() {
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 12))); } catch (e) {}
-      }
-
-      // Call once per user gesture to unlock iOS Safari Web Audio reliably
-      function unlockAudio() {
-        try {
-          if ('audioSession' in navigator) {
-            navigator.audioSession.type = 'playback';
-          }
-        } catch (e) {}
-
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return null;
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        try {
-          const buf = audioCtx.createBuffer(1, 1, 22050);
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.connect(audioCtx.destination);
-          src.start(0);
-        } catch (e) {}
-        return audioCtx;
-      }
-
-      function playBoxingBell(count = 1) {
-        if (!settings.bell || !audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        const now = audioCtx.currentTime;
-        const freqs = [587.3, 1174.6, 1760, 2489, 3136];
-        for (let hit = 0; hit < count; hit++) {
-          const start = now + hit * 0.24;
-          freqs.forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = idx === 0 ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(freq, start);
-            const peak = idx === 0 ? 0.28 : 0.14 / (idx + 0.3);
-            gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.exponentialRampToValueAtTime(peak, start + 0.006);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + (idx < 2 ? 0.95 : 0.45));
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(start);
-            osc.stop(start + 1.0);
-          });
-        }
-      }
-
-      function playBeep(freq = 880, dur = 0.11, vol = 0.2) {
-        if (!settings.bell || !audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(vol, now + 0.005);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
-      }
-
-      function playTick() {
-        if (!settings.metronome || phase !== 'work' || status !== 'running' || !audioCtx) return;
-        if (audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1250, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.045);
-      }
-
-      function pickTurkishVoice() {
-        if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices();
-        trVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
-      }
-
-      if ('speechSynthesis' in window) {
-        pickTurkishVoice();
-        window.speechSynthesis.addEventListener('voiceschanged', pickTurkishVoice);
-      }
-
-      function speak(text) {
-        if (!settings.voice || !('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'tr-TR';
-          u.rate = 1.04;
-          u.volume = 1;
-          if (trVoice) u.voice = trVoice;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
-      }
-
-      function pulseFlash() {
-        document.body.classList.remove('flash');
-        void document.body.offsetWidth;
-        document.body.classList.add('flash');
-        if (navigator.vibrate) {
-          try { navigator.vibrate(40); } catch (e) {}
-        }
-      }
-
-      async function requestWakeLock() {
-        if (!settings.wakeLock || !('wakeLock' in navigator)) {
-          wakeBadge.textContent = 'Otomatik kilit ayarını kontrol et';
-          return;
-        }
-        try {
-          if (wakeLockSentinel) await wakeLockSentinel.release().catch(() => {});
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeBadge.textContent = 'Ekran açık tutuluyor';
-          wakeLockSentinel.addEventListener('release', () => {
-            if (status !== 'running') wakeBadge.textContent = 'Hazır';
-          });
-        } catch (e) {
-          wakeBadge.textContent = 'Ayarlar > Ekran’dan ayarlayabilirsin';
-        }
-      }
-
-      function releaseWakeLock() {
-        if (wakeLockSentinel) {
-          wakeLockSentinel.release().catch(() => {});
-          wakeLockSentinel = null;
-        }
-        wakeBadge.textContent = 'Hazır';
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && status === 'running' && settings.wakeLock) {
-          requestWakeLock();
-        }
+      const p = tQueue[tIdx];
+      tBpmSamples.push({
+        tSec: Math.round(tElapsedTotalSec),
+        bpm: Math.round(tLiveBpm),
+        phase: p ? p.type : 'work',
+        round: p ? p.round : 0,
+        src: fromBle ? 'ble' : 'watch_manual'
       });
-
-      function fmtSec(totalSeconds) {
-        const s = Math.max(0, Math.ceil(totalSeconds));
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      document.getElementById('tSamplesCount').textContent = `${tBpmSamples.length} nabız örneği`;
+      if (!fromBle) {
+        playBeep(780, 0.06, 0.16);
+        showToast(`${tLiveBpm} bpm kaydedildi`);
       }
+      updateLiveBpmUi();
+    }
 
-      function calcTotalPlanSec() {
-        return settings.work * settings.rounds + settings.rest * Math.max(0, settings.rounds - 1);
-      }
+    function updateLiveBpmUi() {
+      const valEl = document.getElementById('tBpmVal');
+      const zoneEl = document.getElementById('tBpmZone');
+      const marker = document.getElementById('tZoneMarker');
+      const topTxt = document.getElementById('topHrText');
+      const topDot = document.getElementById('topHrDot');
 
-      function calcEstimatedKcal(workSec, restSec) {
-        const workKcal = 10.8 * settings.weight * (workSec / 3600);
-        const restKcal = 2.0 * settings.weight * (restSec / 3600);
-        return Math.round(workKcal + restKcal);
-      }
-
-      function calcRemainingTotalSec() {
-        if (status === 'idle') return calcTotalPlanSec();
-        if (phase === 'done') return 0;
-        const cur = remainingMs / 1000;
-        if (phase === 'prep') return cur + calcTotalPlanSec();
-        const futureRounds = settings.rounds - currentRound;
-        if (phase === 'work') return cur + futureRounds * (settings.rest + settings.work);
-        if (phase === 'rest') return cur + settings.work + Math.max(0, futureRounds - 1) * (settings.rest + settings.work);
-        return 0;
-      }
-
-      function startMetronome() {
-        stopMetronome();
-        if (!settings.metronome || status !== 'running' || phase !== 'work') return;
-        const intervalMs = Math.round(60000 / settings.bpm);
-        playTick();
-        metronomeId = setInterval(playTick, intervalMs);
-      }
-
-      function stopMetronome() {
-        if (metronomeId) { clearInterval(metronomeId); metronomeId = null; }
-      }
-
-      function setBodyPhaseClass() {
-        document.body.classList.remove('phase-rest', 'phase-prep', 'phase-done');
-        if (phase === 'rest') document.body.classList.add('phase-rest');
-        else if (phase === 'prep') document.body.classList.add('phase-prep');
-        else if (phase === 'done') document.body.classList.add('phase-done');
-      }
-
-      function enterPhase(nextPhase, roundNum) {
-        phase = nextPhase;
-        currentRound = roundNum;
-        lastWholeSec = null;
-        announcedTen = false;
-
-        if (phase === 'prep') {
-          phaseDurationMs = settings.prep * 1000;
-          speak('Hazır');
-          playBeep(660, 0.14, 0.18);
-          stopMetronome();
-        } else if (phase === 'work') {
-          phaseDurationMs = settings.work * 1000;
-          playBoxingBell(1);
-          speak(roundNum === settings.rounds ? 'Son tur, atla!' : `Tur ${roundNum}, atla!`);
-          pulseFlash();
-          startMetronome();
-        } else if (phase === 'rest') {
-          phaseDurationMs = settings.rest * 1000;
-          playBoxingBell(1);
-          speak('Dinlen');
-          pulseFlash();
-          stopMetronome();
-        } else if (phase === 'done') {
-          finishWorkout();
-          return;
-        }
-
-        remainingMs = phaseDurationMs;
-        phaseEndTime = Date.now() + remainingMs;
-        setBodyPhaseClass();
-        renderTimer();
-      }
-
-      function advancePhase() {
-        if (phase === 'prep') {
-          enterPhase('work', 1);
-        } else if (phase === 'work') {
-          if (currentRound >= settings.rounds) enterPhase('done', currentRound);
-          else if (settings.rest > 0) enterPhase('rest', currentRound);
-          else enterPhase('work', currentRound + 1);
-        } else if (phase === 'rest') {
-          enterPhase('work', currentRound + 1);
-        }
-      }
-
-      function startTimer() {
-        unlockAudio();
-        if (status === 'idle' || status === 'done') {
-          actualWorkMs = 0;
-          actualRestMs = 0;
-          status = 'running';
-          if (settings.prep > 0) enterPhase('prep', 1);
-          else enterPhase('work', 1);
-        } else if (status === 'paused') {
-          status = 'running';
-          phaseEndTime = Date.now() + remainingMs;
-          startMetronome();
-        }
-        lastTickTime = Date.now();
-        if (tickerId) clearInterval(tickerId);
-        tickerId = setInterval(tick, 50);
-        requestWakeLock();
-        updateControls();
-      }
-
-      function pauseTimer() {
-        if (status !== 'running') return;
-        status = 'paused';
-        if (tickerId) { clearInterval(tickerId); tickerId = null; }
-        remainingMs = Math.max(0, phaseEndTime - Date.now());
-        stopMetronome();
-        releaseWakeLock();
-        updateControls();
-      }
-
-      function resetTimer() {
-        if (tickerId) { clearInterval(tickerId); tickerId = null; }
-        stopMetronome();
-        releaseWakeLock();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        status = 'idle';
-        phase = 'ready';
-        currentRound = 1;
-        phaseDurationMs = settings.work * 1000;
-        remainingMs = settings.work * 1000;
-        actualWorkMs = 0;
-        actualRestMs = 0;
-        lastWholeSec = null;
-        announcedTen = false;
-        setBodyPhaseClass();
-        renderTimer();
-        updateControls();
-      }
-
-      function finishWorkout() {
-        if (tickerId) { clearInterval(tickerId); tickerId = null; }
-        stopMetronome();
-        releaseWakeLock();
-        status = 'done';
-        phase = 'done';
-        remainingMs = 0;
-        phaseDurationMs = 1;
-        setBodyPhaseClass();
-        playBoxingBell(3);
-        speak('Tebrikler, antrenman tamamlandı!');
-        pulseFlash();
-        renderTimer();
-        updateControls();
-
-        const workSec = Math.round(actualWorkMs / 1000) || (settings.work * settings.rounds);
-        const restSec = Math.round(actualRestMs / 1000);
-        const totalSec = workSec + restSec;
-        const kcal = calcEstimatedKcal(workSec, restSec);
-
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) + ' ' +
-                        now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        history.unshift({
-          date: dateStr,
-          label: `${settings.work}/${settings.rest} sn · ${settings.rounds} tur`,
-          durationSec: totalSec,
-          kcal
-        });
-        saveHistory();
-        renderHistory();
-
-        $('sumDuration').textContent = fmtSec(totalSec);
-        $('sumRounds').textContent = `${settings.rounds}`;
-        $('sumCalories').textContent = `${kcal} kcal`;
-        $('sumNote').textContent =
-          `Yaklaşık ${kcal} kcal harcadın. Kilo hedefini korumak için bunu gün içinde küçük bir ara öğün (örneğin bir muz + bir bardak süt) ve yarım litre ek suyla dengeleyebilirsin.`;
-        $('summaryModal').classList.add('open');
-      }
-
-      function tick() {
-        if (status !== 'running') return;
-        const now = Date.now();
-        const dt = Math.min(250, Math.max(0, now - lastTickTime));
-        lastTickTime = now;
-
-        if (phase === 'work') actualWorkMs += dt;
-        else if (phase === 'rest') actualRestMs += dt;
-
-        remainingMs = Math.max(0, phaseEndTime - now);
-        const secLeft = Math.ceil(remainingMs / 1000);
-
-        if (secLeft !== lastWholeSec && secLeft > 0) {
-          lastWholeSec = secLeft;
-          if (secLeft <= 3) {
-            playBeep(phase === 'rest' ? 740 : 960, 0.1, 0.2);
-            pulseFlash();
-          }
-          if (phase === 'work' && secLeft === 10 && settings.work >= 25 && !announcedTen) {
-            announcedTen = true;
-            speak('Son 10 saniye');
-          }
-        }
-
-        renderTimer();
-        if (remainingMs <= 0) advancePhase();
-      }
-
-      function renderTimer() {
-        const labelMap = { ready: 'HAZIR', prep: 'HAZIRLIK', work: 'ATLA!', rest: 'DİNLEN', done: 'BİTTİ!' };
-        phaseLabel.textContent = labelMap[phase] || 'HAZIR';
-        timeDisplay.textContent = fmtSec(remainingMs / 1000);
-        roundDisplay.textContent = `Tur ${currentRound} / ${settings.rounds}`;
-
-        if (phase === 'ready') nextDisplay.textContent = `Toplam ${fmtSec(calcTotalPlanSec())}`;
-        else if (phase === 'prep') nextDisplay.textContent = `Sıradaki: ${settings.work} sn atla`;
-        else if (phase === 'work') {
-          nextDisplay.textContent = currentRound >= settings.rounds
-            ? 'Son tur — güçlü bitir!'
-            : `Sıradaki: ${settings.rest} sn dinlen`;
-        } else if (phase === 'rest') {
-          nextDisplay.textContent = `Sıradaki: Tur ${currentRound + 1} (${settings.work} sn)`;
-        } else {
-          nextDisplay.textContent = 'Antrenman tamamlandı';
-        }
-
-        const pct = status === 'idle' ? 1 : (phaseDurationMs > 0 ? remainingMs / phaseDurationMs : 0);
-        ringProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
-        ringProgress.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, pct)))}`;
-
-        totalRemaining.textContent = fmtSec(calcRemainingTotalSec());
-        const estWork = settings.work * settings.rounds;
-        const estRest = settings.rest * Math.max(0, settings.rounds - 1);
-        estCalories.textContent = `~${calcEstimatedKcal(estWork, estRest)} kcal`;
-        tempoStat.textContent = settings.metronome ? `${settings.bpm} BPM` : 'Kapalı';
-      }
-
-      function updateControls() {
-        const running = status === 'running';
-        const locked = running || status === 'paused';
-        startPauseBtn.textContent = running ? 'Duraklat' : (status === 'paused' ? 'Devam Et' : 'Başlat');
-        skipBtn.disabled = !locked || phase === 'done';
-        presetsCard.classList.toggle('disabled-controls', locked);
-        settingsCard.classList.toggle('disabled-controls', locked);
-      }
-
-      function renderPresets() {
-        presetsList.innerHTML = PRESETS.map((p) => `
-          <button class="preset-btn ${settings.activePreset === p.id ? 'active' : ''}" data-preset="${p.id}" type="button">
-            <span class="preset-name">${p.name}</span>
-            <span class="preset-meta">${p.work}/${p.rest} sn · ${p.rounds} tur</span>
-          </button>
-        `).join('');
-        presetsList.querySelectorAll('.preset-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const found = PRESETS.find((x) => x.id === btn.dataset.preset);
-            if (!found) return;
-            settings.work = found.work;
-            settings.rest = found.rest;
-            settings.rounds = found.rounds;
-            settings.prep = found.prep;
-            settings.activePreset = found.id;
-            saveSettings();
-            syncSettingsUI();
-            resetTimer();
-          });
-        });
-      }
-
-      function syncSettingsUI() {
-        $('valWork').textContent = `${settings.work} sn`;
-        $('valRest').textContent = `${settings.rest} sn`;
-        $('valRounds').textContent = `${settings.rounds}`;
-        $('valPrep').textContent = `${settings.prep} sn`;
-        $('valWeight').textContent = `${Number(settings.weight).toFixed(1)} kg`;
-        planSummary.textContent = `${settings.work} / ${settings.rest} sn · ${settings.rounds} tur`;
-
-        $('toggleBell').checked = settings.bell;
-        $('toggleVoice').checked = settings.voice;
-        $('toggleMetronome').checked = settings.metronome;
-        $('toggleWake').checked = settings.wakeLock;
-        bpmRange.value = settings.bpm;
-        bpmBadge.textContent = `${settings.bpm} BPM`;
-        bpmRow.style.display = settings.metronome ? 'flex' : 'none';
-        if (settings.hideNotice) iosNotice.style.display = 'none';
-
-        renderPresets();
-        renderTimer();
-      }
-
-      function renderHistory() {
-        const list = $('historyList');
-        if (!history.length) {
-          list.innerHTML = '<div class="empty-history">Henüz kayıtlı antrenman yok. İlk seansı tamamla!</div>';
-          return;
-        }
-        list.innerHTML = history.map((h) => `
-          <div class="history-item">
-            <div>
-              <strong>${h.label}</strong>
-              <div class="h-meta">${h.date}</div>
-            </div>
-            <div style="text-align:right; font-variant-numeric:tabular-nums;">
-              <strong>${fmtSec(h.durationSec)}</strong>
-              <div class="h-meta">~${h.kcal} kcal</div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      document.querySelectorAll('.step-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.key;
-          const delta = parseFloat(btn.dataset.delta);
-          if (key === 'work') settings.work = Math.min(600, Math.max(10, settings.work + delta));
-          if (key === 'rest') settings.rest = Math.min(300, Math.max(0, settings.rest + delta));
-          if (key === 'rounds') settings.rounds = Math.min(30, Math.max(1, settings.rounds + delta));
-          if (key === 'prep') settings.prep = Math.min(30, Math.max(0, settings.prep + delta));
-          if (key === 'weight') settings.weight = Math.min(180, Math.max(30, Math.round((settings.weight + delta) * 2) / 2));
-          if (key !== 'weight') settings.activePreset = null;
-          saveSettings();
-          syncSettingsUI();
-          if (status === 'idle') {
-            phaseDurationMs = settings.work * 1000;
-            remainingMs = settings.work * 1000;
-            renderTimer();
-          }
-        });
-      });
-
-      startPauseBtn.addEventListener('click', () => {
-        if (status === 'running') pauseTimer(); else startTimer();
-      });
-      resetBtn.addEventListener('click', resetTimer);
-      skipBtn.addEventListener('click', () => {
-        if (status === 'running' || status === 'paused') advancePhase();
-      });
-      $('testSoundBtn').addEventListener('click', () => {
-        unlockAudio();
-        playBoxingBell(1);
-        setTimeout(() => speak('Ses testi başarılı. Hazırsan başla!'), 300);
-      });
-
-      $('toggleBell').addEventListener('change', (e) => { settings.bell = e.target.checked; saveSettings(); });
-      $('toggleVoice').addEventListener('change', (e) => { settings.voice = e.target.checked; saveSettings(); });
-      $('toggleMetronome').addEventListener('change', (e) => {
-        settings.metronome = e.target.checked;
-        bpmRow.style.display = settings.metronome ? 'flex' : 'none';
-        saveSettings();
-        renderTimer();
-        if (settings.metronome && status === 'running' && phase === 'work') startMetronome();
-        else stopMetronome();
-      });
-      bpmRange.addEventListener('input', (e) => {
-        settings.bpm = Number(e.target.value);
-        bpmBadge.textContent = `${settings.bpm} BPM`;
-        saveSettings();
-        renderTimer();
-        if (settings.metronome && status === 'running' && phase === 'work') startMetronome();
-      });
-      $('toggleWake').addEventListener('change', (e) => {
-        settings.wakeLock = e.target.checked;
-        saveSettings();
-        if (settings.wakeLock && status === 'running') requestWakeLock();
-        else releaseWakeLock();
-      });
-
-      $('dismissNoticeBtn').addEventListener('click', () => {
-        settings.hideNotice = true;
-        iosNotice.style.display = 'none';
-        saveSettings();
-      });
-      $('clearHistoryBtn').addEventListener('click', () => { history = []; saveHistory(); renderHistory(); });
-      $('closeSummaryBtn').addEventListener('click', () => { $('summaryModal').classList.remove('open'); resetTimer(); });
-
-      $('installHelpBtn').addEventListener('click', () => {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        $('standaloneNote').textContent = isStandalone
-          ? 'Harika! Uygulama şu an ana ekrandan tam ekran ve çevrimdışı modda çalışıyor.'
-          : 'Bu sayaç internetsiz ve tam ekran çalışacak şekilde hazırlandı. Aşağıdaki 4 adımla ana ekrana ekle:';
-        $('installModal').classList.add('open');
-      });
-      $('closeInstallBtn').addEventListener('click', () => $('installModal').classList.remove('open'));
-      ['summaryModal', 'installModal'].forEach((id) => {
-        $(id).addEventListener('click', (e) => {
-          if (e.target.id === id) $(id).classList.remove('open');
-        });
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
-          e.preventDefault();
-          if (status === 'running') pauseTimer(); else startTimer();
-        } else if (e.key.toLowerCase() === 'r') {
-          resetTimer();
-        }
-      });
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').then(() => {
-            $('offlineStatus').textContent = 'Çevrimdışı Hazır';
-          }).catch(() => {
-            $('offlineStatus').textContent = 'İnternetli Mod';
-          });
-        });
+      if (tLiveBpm && tLiveBpm > 0) {
+        const z = getZoneInfo(tLiveBpm);
+        valEl.textContent = Math.round(tLiveBpm);
+        valEl.style.color = z.color;
+        zoneEl.textContent = z.label;
+        zoneEl.style.color = z.color;
+        zoneEl.style.borderColor = z.color + '66';
+        const pct = Math.max(2, Math.min(98, (tLiveBpm / getHrMax()) * 100));
+        marker.style.display = 'block';
+        marker.style.left = pct + '%';
+        topTxt.textContent = `${Math.round(tLiveBpm)} bpm`;
+        topDot.classList.toggle('live', bleConnected);
       } else {
-        $('offlineStatus').textContent = 'Yerel Önizleme';
+        valEl.textContent = '--';
+        valEl.style.color = '#f8fafc';
+        zoneEl.textContent = "Watch'tan gir / BLE";
+        marker.style.display = 'none';
+        topTxt.textContent = 'Watch';
+        topDot.classList.remove('live');
+      }
+    }
+
+    // ============== WEB BLUETOOTH (HEART RATE 0x180D) ==============
+    function initBleSupportUi() {
+      const pill = document.getElementById('bleStatusPill');
+      const desc = document.getElementById('bleDesc');
+      const btn = document.getElementById('bleConnectBtn');
+      if (navigator.bluetooth) {
+        pill.textContent = bleConnected ? 'Bağlı' : 'Hazır';
+        pill.className = 'pill ' + (bleConnected ? 'emerald' : 'sky');
+        desc.innerHTML = 'Bu tarayıcı Web Bluetooth destekliyor. Standart BLE nabız sensörleri (göğüs/kol bandı veya BLE yayın köprüsü) bağlandığında nabız canlı olarak akmaya başlar.';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        pill.textContent = 'iOS Safari Kısıtı';
+        pill.className = 'pill amber';
+        desc.innerHTML = '<strong>iPhone Safari</strong> ve ana ekran PWA doğrudan Web Bluetooth desteklemez. Apple Watch için yukarıdaki <strong>Antrenman + Hızlı Giriş</strong> ve <strong>Kestirmeler Köprüsü</strong> yöntemleri sorunsuz çalışır. Canlı BLE göğüs bandı akışı istersen Bluefy tarayıcısını veya masaüstü Chrome kullanabilirsin.';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+      }
+    }
+
+    async function toggleBleConnect() {
+      if (!navigator.bluetooth) {
+        showToast('Bu tarayıcı Web Bluetooth desteklemiyor');
+        return;
+      }
+      try {
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ services: ['heart_rate'] }]
+        });
+        bleDevice.addEventListener('gattserverdisconnected', () => {
+          bleConnected = false;
+          document.getElementById('bleDisconnectBtn').style.display = 'none';
+          initBleSupportUi();
+          updateLiveBpmUi();
+          showToast('Bluetooth sensör bağlantısı kesildi');
+        });
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService('heart_rate');
+        bleChar = await service.getCharacteristic('heart_rate_measurement');
+        await bleChar.startNotifications();
+        let lastAutoLogMs = 0;
+        bleChar.addEventListener('characteristicvaluechanged', (ev) => {
+          const dv = ev.target.value;
+          const flags = dv.getUint8(0);
+          const is16bit = (flags & 0x01) !== 0;
+          const bpm = is16bit ? dv.getUint16(1, true) : dv.getUint8(1);
+          if (bpm >= 30 && bpm <= 240) {
+            tLiveBpm = bpm;
+            saveJson(KEYS.lastBpm, bpm);
+            updateLiveBpmUi();
+            // Auto sample every 5 seconds while timer is active & not paused
+            if (document.getElementById('timerOverlay').classList.contains('active') && !tPaused) {
+              if (Date.now() - lastAutoLogMs >= 5000) {
+                lastAutoLogMs = Date.now();
+                logCurrentBpmSample(true);
+              }
+            }
+          }
+        });
+        bleConnected = true;
+        document.getElementById('bleDisconnectBtn').style.display = 'inline-flex';
+        initBleSupportUi();
+        updateLiveBpmUi();
+        showToast(`Bağlandı: ${bleDevice.name || 'Nabız Sensörü'}`);
+      } catch (e) {
+        showToast('Bağlantı iptal edildi veya sensör bulunamadı');
+      }
+    }
+
+    function disconnectBle() {
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+      }
+      bleConnected = false;
+      document.getElementById('bleDisconnectBtn').style.display = 'none';
+      initBleSupportUi();
+      updateLiveBpmUi();
+    }
+
+    // ============== WATCH & VO2MAX VIEW ==============
+    function saveRestingHrLog() {
+      const rhr = parseInt(document.getElementById('inRhr').value, 10) || null;
+      const watchVo2 = parseFloat(document.getElementById('inWatchVo2').value) || null;
+      const date = document.getElementById('inHrDate').value || todayIso();
+
+      if (!rhr && !watchVo2) {
+        showToast('En az bir değer gir (Dinlenik Nabız veya Watch VO2max)');
+        return;
+      }
+      const hrMax = getHrMax();
+      const estVo2 = rhr ? Number((15.3 * (hrMax / rhr)).toFixed(1)) : null;
+
+      hrLogs.unshift({ date, rhr, estVo2, watchVo2, src: 'manual', ts: Date.now() });
+      saveJson(KEYS.hrLogs, hrLogs);
+      document.getElementById('inRhr').value = '';
+      document.getElementById('inWatchVo2').value = '';
+      renderWatchView();
+      showToast(estVo2 ? `Kaydedildi! Tahmini VO2max: ${estVo2}` : 'Watch VO2max kaydedildi!');
+    }
+
+    function renderWatchView() {
+      const b = getTargetBands();
+      document.getElementById('statHrMax').textContent = b.max;
+      document.getElementById('statHrMaxSub').textContent = profile.hrMaxOverride
+        ? 'Özel maks. nabız ayarı'
+        : `${profile.age} yaş • 208 − 0,7×yaş`;
+
+      const latestEst = hrLogs.find((x) => x.estVo2 || x.watchVo2);
+      if (latestEst) {
+        const val = latestEst.watchVo2 ?? latestEst.estVo2;
+        document.getElementById('statVo2').textContent = String(val).replace('.', ',');
+        document.getElementById('statVo2Cat').textContent = `${vo2Category(val)} ${latestEst.watchVo2 ? '(Watch)' : '(RHR Tahmini)'}`;
+      } else {
+        document.getElementById('statVo2').textContent = '—';
+        document.getElementById('statVo2Cat').textContent = 'Dinlenik nabız gir';
       }
 
-      syncSettingsUI();
-      renderHistory();
-      updateControls();
-    })();
+      document.getElementById('inHrDate').value = todayIso();
+
+      // Shortcut URL dynamic preview
+      const base = (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+        ? window.location.origin + window.location.pathname
+        : 'https://KULLANICI.github.io/REPO/';
+      document.getElementById('shortcutUrlBox').textContent =
+        `${base}?rhr=58&avgHr=168&maxHr=181&vo2=48.2`;
+
+      // Zones
+      const zones = [
+        { name: 'Zone 1 • Toparlanma', range: [0.50, 0.60], color: '#94a3b8' },
+        { name: 'Zone 2 • Aktif Dinlenme / Temel', range: [0.60, 0.70], color: '#10b981' },
+        { name: 'Zone 3 • Aerobik Tempo', range: [0.70, 0.80], color: '#f59e0b' },
+        { name: 'Zone 4 • Eşik', range: [0.80, 0.90], color: '#fb7185' },
+        { name: 'Zone 5 • VO2max Hedef', range: [0.90, 0.95], color: '#ff5c45' }
+      ];
+      const zBox = document.getElementById('zonesList');
+      zBox.innerHTML = zones.map((z) => {
+        const lo = Math.round(b.max * z.range[0]);
+        const hi = Math.round(b.max * z.range[1]);
+        return `<div class="zone-row" style="border-left-color:${z.color};">
+          <strong>${z.name}</strong>
+          <span class="zbpm" style="color:${z.color};">${lo}–${hi} bpm</span>
+        </div>`;
+      }).join('');
+
+      initBleSupportUi();
+      renderVo2Chart();
+      renderHrLogList();
+    }
+
+    function renderVo2Chart() {
+      const box = document.getElementById('vo2ChartBox');
+      document.getElementById('hrLogCount').textContent = `${hrLogs.length} kayıt`;
+      const pts = [...hrLogs].reverse().filter((x) => x.watchVo2 || x.estVo2);
+      if (pts.length < 2) {
+        box.innerHTML = `<div class="small-note" style="text-align:center; padding:12px 0; margin:0;">Grafik için en az 2 VO2max / dinlenik nabız kaydı ekle.</div>`;
+        return;
+      }
+      const vals = pts.map((p) => p.watchVo2 ?? p.estVo2);
+      const minV = Math.floor(Math.min(...vals) - 2);
+      const maxV = Math.ceil(Math.max(...vals) + 2);
+      const W = 320, H = 120, P = 20;
+      const coords = pts.map((p, i) => {
+        const v = p.watchVo2 ?? p.estVo2;
+        const x = P + (i / (pts.length - 1)) * (W - 2 * P);
+        const y = H - P - ((v - minV) / Math.max(1, maxV - minV)) * (H - 2 * P);
+        return { x, y, v, d: p.date.slice(5) };
+      });
+      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="125" style="display:block;">
+        <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" points="${poly}"></polyline>
+        ${coords.map((c) => `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#ff5c45"></circle>
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" fill="#f8fafc" font-size="9" text-anchor="middle" font-weight="700">${c.v}</text>
+          <text x="${c.x.toFixed(1)}" y="${H - 4}" fill="#64748b" font-size="8" text-anchor="middle">${c.d}</text>
+        `).join('')}
+      </svg>`;
+    }
+
+    function renderMiniHrChart(elId, samples) {
+      const box = document.getElementById(elId);
+      if (!samples || samples.length < 2) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      const bpms = samples.map((s) => s.bpm);
+      const minB = Math.min(...bpms, 100) - 5;
+      const maxB = Math.max(...bpms, getHrMax()) + 3;
+      const W = 320, H = 95, P = 14;
+      const b = getTargetBands();
+      const yOf = (v) => H - P - ((v - minB) / Math.max(1, maxB - minB)) * (H - 2 * P);
+      const poly = samples.map((s, i) => {
+        const x = P + (i / (samples.length - 1)) * (W - 2 * P);
+        return `${x.toFixed(1)},${yOf(s.bpm).toFixed(1)}`;
+      }).join(' ');
+      const yHi = yOf(b.workHi).toFixed(1);
+      const yLo = yOf(b.workLo).toFixed(1);
+      box.innerHTML = `<div class="small-note" style="margin:0 0 4px;">Seans Nabız Eğrisi (Hedef bant kırmızı)</div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="95" style="display:block;">
+        <rect x="${P}" y="${yHi}" width="${W - 2 * P}" height="${Math.max(2, yLo - yHi)}" fill="rgba(255,92,69,0.16)"></rect>
+        <polyline fill="none" stroke="#ff5c45" stroke-width="2.4" stroke-linejoin="round" points="${poly}"></polyline>
+      </svg>`;
+    }
+
+    function renderHrLogList() {
+      const el = document.getElementById('hrLogList');
+      if (!hrLogs.length) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = hrLogs.slice(0, 8).map((x, idx) => `
+        <div class="hist-item" style="padding:9px 11px;">
+          <div class="hist-top">
+            <div class="hist-title">${x.date} ${x.src === 'shortcuts' ? '<span class="pill violet">Watch</span>' : ''}</div>
+            <button class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:11px;" onclick="deleteHrLog(${idx})">Sil</button>
+          </div>
+          <div class="hist-chips">
+            ${x.rhr ? `<span class="pill emerald">RHR ${x.rhr} bpm</span>` : ''}
+            ${x.estVo2 ? `<span class="pill sky">Tahmini VO2: ${x.estVo2}</span>` : ''}
+            ${x.watchVo2 ? `<span class="pill coral">Watch VO2: ${x.watchVo2}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteHrLog(i) {
+      hrLogs.splice(i, 1);
+      saveJson(KEYS.hrLogs, hrLogs);
+      renderWatchView();
+    }
+
+    function copyShortcutTemplate() {
+      const txt = document.getElementById('shortcutUrlBox').textContent;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showToast('URL şablonu kopyalandı!'))
+          .catch(() => showToast('Metni seçip kopyalayabilirsin'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('URL şablonu kopyalandı!'); }
+        catch { showToast('Metni seçip kopyalayabilirsin'); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function simulateShortcutSync() {
+      const url = new URL(window.location.href);
+      url.search = '?rhr=58&avgHr=168&maxHr=180&vo2=49.1&kcal=235';
+      processIncomingQueryParams(url.searchParams, false);
+    }
+
+    // ============== URL QUERY PARSER (iOS KESTİRMELER BRIDGE) ==============
+    function processIncomingQueryParams(params, cleanUrl = true) {
+      const rhr = parseFloat(params.get('rhr'));
+      const avgHr = parseFloat(params.get('avgHr') || params.get('avghr'));
+      const maxHr = parseFloat(params.get('maxHr') || params.get('maxhr'));
+      const recHr = parseFloat(params.get('recHr') || params.get('rechr'));
+      const vo2 = parseFloat(params.get('vo2'));
+      const kcal = parseFloat(params.get('kcal'));
+      const date = params.get('date') || todayIso();
+      const note = params.get('note') || 'Apple Watch (Kestirmeler)';
+
+      const hasRhr = !Number.isNaN(rhr) && rhr >= 30 && rhr <= 125;
+      const hasVo2 = !Number.isNaN(vo2) && vo2 >= 15 && vo2 <= 95;
+      const hasWorkoutHr = (!Number.isNaN(avgHr) && avgHr >= 40 && avgHr <= 230) || (!Number.isNaN(maxHr) && maxHr >= 40 && maxHr <= 230);
+
+      if (!hasRhr && !hasVo2 && !hasWorkoutHr) return;
+
+      if (hasRhr || hasVo2) {
+        const estVo2 = hasRhr ? Number((15.3 * (getHrMax() / rhr)).toFixed(1)) : null;
+        hrLogs.unshift({
+          date,
+          rhr: hasRhr ? Math.round(rhr) : null,
+          estVo2,
+          watchVo2: hasVo2 ? Number(vo2.toFixed(1)) : null,
+          src: 'shortcuts',
+          ts: Date.now()
+        });
+        saveJson(KEYS.hrLogs, hrLogs);
+      }
+
+      if (hasWorkoutHr) {
+        // Attach to latest session if same day and missing HR, else create a Watch summary entry
+        const todayMatch = sessions.find((s) => s.date === date && !s.avgHr && !s.maxHr);
+        if (todayMatch) {
+          if (!Number.isNaN(avgHr)) todayMatch.avgHr = Math.round(avgHr);
+          if (!Number.isNaN(maxHr)) todayMatch.maxHr = Math.round(maxHr);
+          if (!Number.isNaN(recHr)) todayMatch.recHr = Math.round(recHr);
+          if (!Number.isNaN(kcal)) todayMatch.kcal = Math.round(kcal);
+          todayMatch.note = (todayMatch.note ? todayMatch.note + ' • ' : '') + 'Watch senkronize edildi';
+        } else {
+          sessions.unshift({
+            date,
+            timestamp: Date.now(),
+            kind: 'watch',
+            week: null,
+            title: 'Apple Watch Antrenman Kaydı',
+            durationSec: 0,
+            workSec: 0,
+            kcal: !Number.isNaN(kcal) ? Math.round(kcal) : 0,
+            avgHr: !Number.isNaN(avgHr) ? Math.round(avgHr) : null,
+            maxHr: !Number.isNaN(maxHr) ? Math.round(maxHr) : null,
+            recHr: !Number.isNaN(recHr) ? Math.round(recHr) : null,
+            rpe: null,
+            note,
+            samples: [],
+            completed: true
+          });
+        }
+        saveJson(KEYS.sessions, sessions);
+      }
+
+      if (cleanUrl && window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      renderWatchView();
+      renderHistoryView();
+      switchTab('watch');
+      showToast('⌚ Apple Watch / Sağlık verisi aktarıldı!');
+    }
+
+    // ============== HISTORY VIEW ==============
+    function renderHistoryView() {
+      const totalMin = Math.round(sessions.reduce((a, s) => a + (s.durationSec || 0), 0) / 60);
+      const totalKcal = sessions.reduce((a, s) => a + (s.kcal || 0), 0);
+      document.getElementById('histTotalCount').textContent = sessions.length;
+      document.getElementById('histTotalMin').textContent = `${totalMin} dk toplam`;
+      document.getElementById('histTotalKcal').textContent = `${totalKcal}`;
+      document.getElementById('histWeightNote').textContent = `${String(profile.weight).replace('.', ',')} kg bazlı`;
+
+      const el = document.getElementById('sessionsList');
+      if (!sessions.length) {
+        el.innerHTML = `<div class="small-note" style="text-align:center; padding:16px 0;">Henüz kayıtlı antrenman yok. Hafta 1 ile başla veya Apple Watch kaydı aktar.</div>`;
+        return;
+      }
+
+      el.innerHTML = sessions.map((s, idx) => `
+        <div class="hist-item">
+          <div class="hist-top">
+            <div>
+              <div class="hist-title">${s.title}</div>
+              <div class="hist-date">${s.date} ${s.durationSec ? '• ' + Math.round(s.durationSec / 60) + ' dk' : ''}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" style="padding:4px 9px; font-size:11px;" onclick="deleteSession(${idx})">Sil</button>
+          </div>
+          <div class="hist-chips">
+            ${s.kcal ? `<span class="pill amber">${s.kcal} kcal</span>` : ''}
+            ${s.avgHr ? `<span class="pill sky">Ort ${s.avgHr} bpm</span>` : ''}
+            ${s.maxHr ? `<span class="pill coral">Maks ${s.maxHr} bpm</span>` : ''}
+            ${s.recHr ? `<span class="pill emerald">1dk Top. ${s.recHr}</span>` : ''}
+            ${s.rpe ? `<span class="pill">RPE ${s.rpe}/10</span>` : ''}
+          </div>
+          ${s.note ? `<div class="small-note">${escapeHtml(s.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function deleteSession(idx) {
+      sessions.splice(idx, 1);
+      saveJson(KEYS.sessions, sessions);
+      renderHistoryView();
+    }
+
+    // ============== SETTINGS VIEW ==============
+    function renderSettingsView() {
+      document.getElementById('setAge').value = profile.age;
+      document.getElementById('setWeight').value = profile.weight;
+      document.getElementById('setHeight').value = profile.height;
+      document.getElementById('setHrMaxOverride').value = profile.hrMaxOverride || '';
+
+      document.getElementById('swBell').classList.toggle('on', !!settings.bell);
+      document.getElementById('swSubBeep').classList.toggle('on', !!settings.subBeep);
+      document.getElementById('swVoice').classList.toggle('on', !!settings.voice);
+      document.getElementById('swCountBeep').classList.toggle('on', !!settings.countBeep);
+      document.getElementById('swWake').classList.toggle('on', !!settings.wake);
+    }
+
+    function saveProfile() {
+      profile = {
+        age: Math.max(14, Math.min(90, parseInt(document.getElementById('setAge').value, 10) || 25)),
+        weight: Math.max(35, Math.min(200, parseFloat(document.getElementById('setWeight').value) || 63.5)),
+        height: Math.max(120, Math.min(230, parseInt(document.getElementById('setHeight').value, 10) || 174)),
+        hrMaxOverride: parseInt(document.getElementById('setHrMaxOverride').value, 10) || null
+      };
+      saveJson(KEYS.profile, profile);
+      renderWeekDetail();
+      renderWatchView();
+      showToast(`Profil kaydedildi (Maks. Nabız: ${getHrMax()} bpm)`);
+    }
+
+    function toggleSetting(key) {
+      settings[key] = !settings[key];
+      saveJson(KEYS.settings, settings);
+      renderSettingsView();
+    }
+
+    function exportBackupJson() {
+      const payload = { version: 3, exportedAt: new Date().toISOString(), profile, settings, weeksDone, hrLogs, sessions };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vo2max-sayac-yedek-${todayIso()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast('Yedek indirildi');
+    }
+
+    function importBackupJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.profile) { profile = data.profile; saveJson(KEYS.profile, profile); }
+          if (data.settings) { settings = data.settings; saveJson(KEYS.settings, settings); }
+          if (Array.isArray(data.weeksDone)) { weeksDone = data.weeksDone; saveJson(KEYS.weeksDone, weeksDone); }
+          if (Array.isArray(data.hrLogs)) { hrLogs = data.hrLogs; saveJson(KEYS.hrLogs, hrLogs); }
+          if (Array.isArray(data.sessions)) { sessions = data.sessions; saveJson(KEYS.sessions, sessions); }
+          renderWeekGrid();
+          renderWeekDetail();
+          renderWatchView();
+          renderHistoryView();
+          renderSettingsView();
+          showToast('Yedek başarıyla yüklendi!');
+        } catch {
+          showToast('Geçersiz JSON dosyası');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function resetAllData() {
+      if (!confirm('Tüm antrenman geçmişi, nabız kayıtları ve hafta işaretleri silinecek. Emin misin?')) return;
+      sessions = []; weeksDone = []; hrLogs = [];
+      saveJson(KEYS.sessions, sessions);
+      saveJson(KEYS.weeksDone, weeksDone);
+      saveJson(KEYS.hrLogs, hrLogs);
+      renderWeekGrid(); renderWeekDetail(); renderWatchView(); renderHistoryView();
+      showToast('Veriler sıfırlandı');
+    }
+
+    // ============== VISIBILITY & INIT ==============
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && document.getElementById('timerOverlay').classList.contains('active') && !tPaused) {
+        requestWakeLock();
+        tLastTickMs = Date.now();
+        timerTick();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Initial render
+    renderWeekGrid();
+    renderWeekDetail();
+    renderSettingsView();
+    renderWatchView();
+    renderHistoryView();
+    updateLiveBpmUi();
+    processIncomingQueryParams(new URLSearchParams(window.location.search), true);
   </script>
 </body>
 </html>
